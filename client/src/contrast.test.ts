@@ -29,10 +29,8 @@ function ratio(a: string, b: string): number {
 }
 
 const PALETTES: Array<[string, string]> = [
-    ["notebook light", '[data-style="notebook"][data-theme="light"]'],
-    ["notebook dark", '[data-style="notebook"][data-theme="dark"]'],
-    ["blocks light", '[data-style="blocks"][data-theme="light"]'],
-    ["blocks dark", '[data-style="blocks"][data-theme="dark"]'],
+    ["light", '[data-theme="light"]'],
+    ["dark", '[data-theme="dark"]'],
 ];
 
 /* Text on the surface it is drawn on. Body-size text needs 4.5. */
@@ -62,15 +60,14 @@ describe.each(PALETTES)("non-text contrast, %s", (_name, selector) => {
 });
 
 /* Text drawn with reduced opacity (the `opacity-80` / `opacity-90` classes) is a blend of the text colour and what is
-   behind it. In the notebook style the next-session card is accent-filled and carries on-accent text; in the blocks
-   style it is a raised card with ordinary text. Both must still read at 4.5:1. */
+   behind it. The next-session panel is a raised block with ordinary text. It must still read at 4.5:1. */
 const blend = (fg: string, bg: string, alpha: number) => {
     const mix = (i: number) => Math.round(parseInt(fg.slice(1 + i * 2, 3 + i * 2), 16) * alpha + parseInt(bg.slice(1 + i * 2, 3 + i * 2), 16) * (1 - alpha));
     return "#" + [0, 1, 2].map((i) => mix(i).toString(16).padStart(2, "0")).join("");
 };
 describe.each(PALETTES)("faded text, %s", (name, selector) => {
     const tokens = palette(selector);
-    const [fg, bg] = name.startsWith("notebook") ? ["on-accent", "accent"] : ["text", "raised"];
+    const [fg, bg] = ["text", "raised"];
     it.each([0.8, 0.9])(`${fg} at %s opacity on ${bg} is at least 4.5:1`, (alpha) => {
         expect(ratio(blend(tokens[fg!]!, tokens[bg!]!, alpha), tokens[bg!]!)).toBeGreaterThanOrEqual(4.5);
     });

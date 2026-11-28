@@ -197,7 +197,7 @@ export function NewPlanScreen() {
                 {WEEKDAYS.map((day) => {
                     const entry = form.days[day];
                     return (
-                        <div key={day} className="flex flex-col gap-2 rounded-m bg-sunk p-3">
+                        <div key={day} className="flex flex-col gap-2 rounded-m border border-line bg-raised p-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="font-semibold">{WEEKDAY_NAMES[day]}</span>
                                 <select
@@ -246,7 +246,7 @@ export function NewPlanScreen() {
                 {form.commitments.map((c: CommitmentDraft, i) => {
                     const errs = errorsAt(fieldErrors, `commitments.${i}`);
                     return (
-                        <div key={i} className="flex flex-col gap-3 rounded-m bg-sunk p-3">
+                        <div key={i} className="flex flex-col gap-3 rounded-m border border-line bg-raised p-3">
                             <div className="grid gap-3 sm:grid-cols-2">
                                 <Field label="Name" errors={errorsAt(fieldErrors, `commitments.${i}.label`)}>
                                     {(props) => <input {...props} type="text" value={c.label} maxLength={60} onChange={(e) => update((d) => void (d.commitments[i]!.label = e.target.value))} className={INPUT} />}
@@ -267,7 +267,7 @@ export function NewPlanScreen() {
                                         aria-pressed={c.days.includes(day)}
                                         aria-label={WEEKDAY_NAMES[day]}
                                         onClick={() => update((d) => { const list = d.commitments[i]!.days; const at = list.indexOf(day); if (at === -1) list.push(day); else list.splice(at, 1); })}
-                                        className="min-h-11 min-w-11 rounded-full border border-control px-3 text-[13px] font-semibold aria-pressed:border-accent aria-pressed:bg-accent-wash aria-pressed:text-accent aria-pressed:before:content-['✓_']"
+                                        className="min-h-11 min-w-11 rounded-m border border-control px-3 text-[13px] font-semibold aria-pressed:border-accent aria-pressed:bg-accent-wash aria-pressed:text-accent aria-pressed:before:content-['✓_']"
                                     >
                                         {WEEKDAY_SHORT[day]}
                                     </button>

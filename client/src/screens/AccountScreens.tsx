@@ -545,7 +545,7 @@ export function AccountPanel() {
             )}
             {state.status === "signedIn" && (
                 <>
-                    <div className="flex items-center gap-3 rounded-m bg-sunk p-4" data-testid="account-summary">
+                    <div className="flex items-center gap-3 rounded-m border border-line bg-raised p-4" data-testid="account-summary">
                         <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-lg font-bold text-on-accent">{state.user.name.trim().charAt(0).toUpperCase() || "?"}</span>
                         <p className="min-w-0">
                             <span className="block truncate font-semibold">{state.user.name}</span>

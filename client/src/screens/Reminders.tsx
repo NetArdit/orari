@@ -199,7 +199,7 @@ export function InAppReminders() {
         saveSnoozed(r.state);
     };
     return (
-        <section aria-label="Reminders" className="flex flex-col gap-2 rounded-m bg-warn-wash p-4" data-testid="in-app-reminders">
+        <section aria-label="Reminders" className="flex flex-col gap-2 rounded-s border-l-4 border-warn bg-warn-wash p-4" data-testid="in-app-reminders">
             <h2 className="text-base font-semibold">Reminders</h2>
             <ul className="flex flex-col gap-2">
                 {items.slice(0, 6).map((i) => (

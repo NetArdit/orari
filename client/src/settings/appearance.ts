@@ -32,8 +32,8 @@ export const LOOKS: Record<ColorMode, Appearance> = {
 
 /** The words shown for the stored values. Display only: reword freely, never store these. */
 export const LAYOUT_LABELS: Record<LayoutStyle, { name: string; about: string }> = {
-    notebook: { name: "Light mode", about: "Warm paper, the hour in the margin like a diary, serif headings." },
-    blocks: { name: "Dark mode", about: "Cool and exact, large numbers for the hours, each session in the colour of its kind." },
+    notebook: { name: "Light mode", about: "Paper-coloured background, dark ink." },
+    blocks: { name: "Dark mode", about: "Dark background, light ink." },
 };
 
 export const MODE_LABELS: Record<ColorMode, string> = { light: "Light mode", dark: "Dark mode" };

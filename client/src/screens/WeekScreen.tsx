@@ -54,23 +54,23 @@ export function WeekScreen() {
                 <Button onClick={() => setOffset(offset + 1)}>Next week →</Button>
             </div>
 
-            <div className="grid gap-4 blocks:xl:grid-cols-7 blocks:xl:gap-2">
+            <div className="flex flex-col">
                 {days.map((date) => {
                     const ofDay = items.filter((i) => i.session.date === date).sort((a, b) => byTime(a.session, b.session));
                     const isToday = date === clock.today;
                     return (
-                        <section key={date} aria-label={dayLabel(date)} className={`flex min-w-0 flex-col gap-2 ${isToday ? "rounded-m bg-accent-wash p-2" : ""}`}>
-                            <h2 className="flex items-baseline gap-2 border-b-2 border-ink pb-1 text-sm font-semibold notebook:border-line blocks:border-line blocks:font-time blocks:text-xs blocks:uppercase">
-                                <span>{weekdayShort(date)}</span>
-                                <span className={`text-lg ${isToday ? "text-accent" : ""}`}>{date.slice(8).replace(/^0/, "")}</span>
-                                {isToday && <span className="text-xs text-accent">today</span>}
+                        <section key={date} aria-label={dayLabel(date)} className={`grid min-w-0 gap-x-8 gap-y-1 border-t-2 py-4 md:grid-cols-[8rem_minmax(0,1fr)] ${isToday ? "border-accent" : "border-line"}`}>
+                            <h2 className="flex items-baseline gap-2 md:flex-col md:gap-0">
+                                <span className={`label ${isToday ? "!text-accent" : ""}`}>{weekdayShort(date)}</span>
+                                <span className={`font-time text-3xl font-semibold tabular-nums ${isToday ? "text-accent" : ""}`}>{date.slice(8).replace(/^0/, "")}</span>
+                                {isToday && <span className="text-xs font-semibold text-accent">today</span>}
                             </h2>
                             {ofDay.length === 0 ? (
                                 <p className="py-1 text-[13px] text-muted">No sessions.</p>
                             ) : (
-                                <ul className="flex flex-col gap-2 notebook:gap-0">
+                                <ul className="min-w-0 xl:grid xl:grid-cols-2 xl:gap-x-8">
                                     {ofDay.map((item) => (
-                                        <SessionRow key={`${item.planId}:${item.session.id}`} item={item} onMark={mark(item.planId, item.session.id)} showDate={weekdayShort(date)} compact linkTo={{ name: "session", planId: item.planId, sessionId: item.session.id }} />
+                                        <SessionRow key={`${item.planId}:${item.session.id}`} item={item} onMark={mark(item.planId, item.session.id)} linkTo={{ name: "session", planId: item.planId, sessionId: item.session.id }} />
                                     ))}
                                 </ul>
                             )}

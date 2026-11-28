@@ -111,61 +111,68 @@ export function TodayScreen() {
                 </Notice>
             )}
 
-            {next ? (
-                <section aria-label="Next session" className="accent-surface flex flex-col gap-3 rounded-l bg-raised p-5 shadow-raised notebook:bg-accent notebook:text-on-accent blocks:border blocks:border-line">
-                    <p className="text-[13px] opacity-80">
-                        Next session · {next.subject}
-                        {next.session.date !== clock.today ? ` · ${dayLabel(next.session.date)}` : ""}
-                    </p>
-                    <p className="flex items-baseline gap-3">
-                        <span className="font-time text-3xl font-bold tabular-nums tracking-tight blocks:text-4xl blocks:text-accent">{next.session.startTime}</span>
-                        <span className="text-sm opacity-80">{next.state === "now" ? "in progress" : `until ${next.session.endTime} · ${minutesLabel(durationMinutes(next.session))}`}</span>
-                    </p>
-                    <h2 className="text-xl leading-snug">{next.session.title}</h2>
-                    {next.session.tasks.length > 0 && (
-                        <ul className="ml-5 list-disc text-sm opacity-90">
-                            {next.session.tasks.slice(0, 4).map((task) => (
-                                <li key={task}>{task}</li>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-10">
+                <div className="flex flex-col gap-6 lg:col-start-2 lg:row-start-1">
+                    {next ? (
+                        <section aria-label="Next session" className="flex flex-col gap-3 rounded-m border border-line border-l-4 border-l-accent bg-raised p-5">
+                            <p className="label">
+                                Next session
+                            </p>
+                            <p className="flex flex-wrap items-baseline gap-x-3">
+                                <span className="font-time text-4xl font-semibold leading-none tabular-nums text-accent">{next.session.startTime}</span>
+                                <span className="text-sm text-muted">{next.state === "now" ? "in progress" : `until ${next.session.endTime} · ${minutesLabel(durationMinutes(next.session))}`}</span>
+                            </p>
+                            <p className="text-[13px] text-muted">
+                                {next.subject}
+                                {next.session.date !== clock.today ? ` · ${dayLabel(next.session.date)}` : ""}
+                            </p>
+                            <h2 className="text-xl leading-snug">{next.session.title}</h2>
+                            {next.session.tasks.length > 0 && (
+                                <ul className="ml-5 list-disc text-sm">
+                                    {next.session.tasks.slice(0, 4).map((task) => (
+                                        <li key={task}>{task}</li>
+                                    ))}
+                                </ul>
+                            )}
+                            <div className="flex flex-wrap gap-2 pt-1">
+                                <Link to={{ name: "session", planId: next.planId, sessionId: next.session.id }} className={buttonClass("primary")}>
+                                    Open the session
+                                </Link>
+                            </div>
+                        </section>
+                    ) : (
+                        <Notice look="ok" title="No more sessions ahead">
+                            <p className="text-sm">{progress.remaining === 0 ? "Everything planned is done or has passed." : "The next sessions are on the coming days."}</p>
+                        </Notice>
+                    )}
+
+                    <dl className="grid grid-cols-3 divide-x divide-line rounded-m border border-line bg-raised text-center">
+                        {[
+                            ["Done", String(progress.done + progress.partial)],
+                            ["Missed", String(progress.missed)],
+                            ["Ahead", String(progress.remaining)],
+                        ].map(([label, value]) => (
+                            <div key={label} className="flex flex-col-reverse gap-0.5 px-2 py-3">
+                                <dt className="label">{label}</dt>
+                                <dd className="font-time text-2xl font-semibold tabular-nums">{value}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
+
+                <section aria-label="Today" className="flex flex-col gap-1 lg:col-start-1 lg:row-start-1">
+                    <h2 className="label pb-1">Today</h2>
+                    {agenda.length === 0 ? (
+                        <p className="rounded-m border border-dashed border-control p-5 text-muted">You have no sessions planned today.</p>
+                    ) : (
+                        <ul className="rounded-m border border-line bg-raised px-4">
+                            {agenda.map((item) => (
+                                <SessionRow key={`${item.planId}:${item.session.id}`} item={item} onMark={mark(item.planId, item.session.id)} linkTo={{ name: "session", planId: item.planId, sessionId: item.session.id }} />
                             ))}
                         </ul>
                     )}
-                    <div className="flex flex-wrap gap-2 pt-1">
-                        <Link to={{ name: "session", planId: next.planId, sessionId: next.session.id }} className={buttonClass("primary", "notebook:bg-on-accent notebook:text-accent")}>
-                            Open the session
-                        </Link>
-                    </div>
                 </section>
-            ) : (
-                <Notice look="ok" title="No more sessions ahead">
-                    <p className="text-sm">{progress.remaining === 0 ? "Everything planned is done or has passed." : "The next sessions are on the coming days."}</p>
-                </Notice>
-            )}
-
-            <section aria-label="Today" className="flex flex-col gap-2">
-                <h2 className="text-base font-semibold text-muted">Today</h2>
-                {agenda.length === 0 ? (
-                    <p className="text-muted">You have no sessions planned today.</p>
-                ) : (
-                    <ul className="flex flex-col gap-2 notebook:gap-0">
-                        {agenda.map((item) => (
-                            <SessionRow key={`${item.planId}:${item.session.id}`} item={item} onMark={mark(item.planId, item.session.id)} linkTo={{ name: "session", planId: item.planId, sessionId: item.session.id }} />
-                        ))}
-                    </ul>
-                )}
-            </section>
-
-            <dl className="grid grid-cols-3 gap-2 text-center">
-                {[
-                    ["Done", String(progress.done + progress.partial)],
-                    ["Missed", String(progress.missed)],
-                    ["Ahead", String(progress.remaining)],
-                ].map(([label, value]) => (
-                    <div key={label} className="rounded-m bg-sunk p-3">
-                        <dd className="font-time text-2xl font-bold tabular-nums">{value}</dd>
-                        <dt className="text-xs text-muted">{label}</dt>
-                    </div>
-                ))}
-            </dl>
+            </div>
         </>
     );
 }

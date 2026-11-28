@@ -76,7 +76,7 @@ export function SettingsScreen() {
             <div id="settings-panel-appearance" role="tabpanel" aria-labelledby="settings-tab-appearance" hidden={tab !== "appearance"} className="flex flex-col gap-3">
                 <section aria-label="Appearance" className="flex flex-col gap-3 rounded-m border border-line bg-raised p-4">
                     <h2 className="text-base font-semibold">Appearance</h2>
-                    <p className="text-sm text-muted">Light mode is the warm notebook look. Dark mode is the cool blocks look.</p>
+                    <p className="text-sm text-muted">Choose light or dark. The choice is kept on this device.</p>
                     <button
                         type="button"
                         role="switch"
@@ -84,7 +84,7 @@ export function SettingsScreen() {
                         aria-label="Dark mode"
                         data-testid="theme-toggle"
                         onClick={() => setAppearance(dark ? LOOKS.light : LOOKS.dark)}
-                        className="flex min-h-11 w-fit items-center gap-3 rounded-full border border-control bg-raised px-4 font-semibold focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-accent"
+                        className="flex min-h-11 w-fit items-center gap-3 rounded-m border border-control bg-raised px-4 font-semibold focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-accent"
                     >
                         {dark ? <MoonIcon /> : <SunIcon />}
                         <span>{dark ? "Dark mode" : "Light mode"}</span>

@@ -57,7 +57,7 @@ export function RescheduleProposal({ plan }: { plan: StoredPlan }) {
     };
     const fmt = (p: { date: string; startTime: string; endTime: string }) => `${shortDate(p.date)} ${p.startTime}–${p.endTime}`;
     return (
-        <section aria-labelledby="proposal-title" className="flex flex-col gap-2 rounded-m border border-control bg-warn-wash p-4" data-testid="reschedule">
+        <section aria-labelledby="proposal-title" className="flex flex-col gap-2 rounded-s border-l-4 border-warn bg-warn-wash p-4" data-testid="reschedule">
             <h2 id="proposal-title" className="text-base font-semibold">Move the missed sessions?</h2>
             <p className="text-sm">These sessions ended without being marked done or skipped. This is a proposal: nothing changes until you confirm.</p>
             {proposal.moves.length > 0 && (
@@ -124,7 +124,7 @@ export function WeeklyReview({ plans, weekStart }: { plans: readonly StoredPlan[
     };
     const hours = (m: number) => `${Math.floor(m / 60)} h ${m % 60} min`;
     return (
-        <section aria-labelledby="review-title" className="flex flex-col gap-3 rounded-m bg-sunk p-4" data-testid="weekly-review">
+        <section aria-labelledby="review-title" className="flex flex-col gap-3 rounded-m border border-line bg-raised p-4" data-testid="weekly-review">
             <h2 id="review-title" className="text-lg font-semibold">This week, as recorded</h2>
             <dl className="grid grid-cols-2 gap-2 text-center sm:grid-cols-5">
                 {[

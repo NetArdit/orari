@@ -38,7 +38,7 @@ export function PlansScreen() {
                         const ended = plan.endDate < clock.today;
                         return (
                             <li key={plan.id}>
-                                <Link to={{ name: "plan", planId: plan.id }} className="flex flex-col gap-1 rounded-m bg-raised p-4 shadow-raised hover:bg-sunk">
+                                <Link to={{ name: "plan", planId: plan.id }} className="flex flex-col gap-1 rounded-m border border-line bg-raised p-4 hover:border-control">
                                     <span className="text-lg font-semibold">{plan.subject}</span>
                                     <span className="text-[13px] text-muted">
                                         {shortDate(plan.startDate)} – {shortDate(plan.endDate)} · {ended ? "finished" : `${p.remaining} ahead`} · {p.done + p.partial}/{p.total} done
@@ -115,9 +115,12 @@ export function PlanScreen({ planId }: { planId: string }) {
                 <p className="text-muted">
                     {progress.done + progress.partial} of {progress.total} sessions done · {Math.round(progress.completion * 100)}%
                 </p>
+                <div role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress.completion * 100)} className="mt-1 h-1.5 w-full max-w-sm overflow-hidden rounded-s bg-sunk">
+                    <div className="h-full bg-accent" style={{ width: `${Math.round(progress.completion * 100)}%` }} />
+                </div>
             </ScreenTitle>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
                 {needsReplan(plan, clock) && replanState.status === "idle" && (
                     <Button look="primary" onClick={() => replan.start({ planId: plan.id, profile })}>
                         Rearrange the plan
@@ -153,7 +156,7 @@ export function PlanScreen({ planId }: { planId: string }) {
                     </>
                 )}
                 {!confirmDelete ? (
-                    <Button look="danger" onClick={() => setConfirmDelete(true)}>
+                    <Button look="danger" className="md:ml-auto" onClick={() => setConfirmDelete(true)}>
                         Delete the plan
                     </Button>
                 ) : (
@@ -219,7 +222,7 @@ export function PlanScreen({ planId }: { planId: string }) {
             )}
 
             {plan.strategy && (
-                <section className="flex flex-col gap-2 rounded-m bg-sunk p-4">
+                <section className="flex flex-col gap-2 rounded-m border border-line bg-raised p-4">
                     <h2 className="text-base font-semibold">How we built it</h2>
                     <p className="text-sm">{plan.strategy}</p>
                     {plan.explanations.length > 0 && (
@@ -242,9 +245,9 @@ export function PlanScreen({ planId }: { planId: string }) {
             )}
 
             {[...byDate.entries()].map(([date, sessions]) => (
-                <section key={date} className="flex flex-col gap-2" aria-label={dayLabel(date)}>
-                    <h2 className="text-base font-semibold text-muted">{dayLabel(date)}</h2>
-                    <ul className="flex flex-col gap-2 notebook:gap-0">
+                <section key={date} className="flex flex-col gap-1.5" aria-label={dayLabel(date)}>
+                    <h2 className="label">{dayLabel(date)}</h2>
+                    <ul className="rounded-m border border-line bg-raised px-4">
                         {sessions.map((session) => (
                             <SessionRow
                                 key={session.id}
@@ -360,7 +363,7 @@ function DraftPanel({ plan }: { plan: StoredPlan }) {
     };
 
     return (
-        <section aria-label="Draft" className="flex flex-col gap-3 rounded-m border border-control bg-warn-wash p-4" data-testid="draft">
+        <section aria-label="Draft" className="flex flex-col gap-3 rounded-s border-l-4 border-warn bg-warn-wash p-4" data-testid="draft">
             <h2 className="text-base font-semibold">Draft: review before it goes on your schedule</h2>
             <p className="text-sm">This plan was made by the AI. It is not on your Today or Week screens and not in any calendar file until you publish it. Nothing here expires.</p>
             {violations.length > 0 && (

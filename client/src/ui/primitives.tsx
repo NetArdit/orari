@@ -19,9 +19,9 @@ export function Link({ to, className, children, ...rest }: { to: LinkTarget; cla
 
 const BUTTON_BASE = "inline-flex min-h-11 items-center justify-center gap-2 rounded-m px-5 font-semibold transition-colors disabled:cursor-default disabled:opacity-55";
 const BUTTON_LOOKS = {
-    primary: "rounded-full bg-accent text-on-accent hover:opacity-90",
+    primary: "bg-accent text-on-accent hover:opacity-90",
     secondary: "border border-control bg-raised text-ink hover:bg-sunk",
-    quiet: "px-2 text-accent hover:bg-accent-wash",
+    quiet: "px-3 text-accent hover:bg-accent-wash",
     danger: "border border-control bg-raised text-bad hover:bg-bad-wash",
 } as const;
 
@@ -33,12 +33,12 @@ export function Button({ look = "secondary", className = "", ...rest }: { look?:
     return <button type="button" className={buttonClass(look, className)} {...rest} />;
 }
 
-const NOTICE_LOOKS = { info: "bg-sunk", warn: "bg-warn-wash", bad: "bg-bad-wash", ok: "bg-ok-wash" } as const;
+const NOTICE_LOOKS = { info: "bg-sunk border-control", warn: "bg-warn-wash border-warn", bad: "bg-bad-wash border-bad", ok: "bg-ok-wash border-ok" } as const;
 const NOTICE_TITLE = { info: "text-ink", warn: "text-warn", bad: "text-bad", ok: "text-ok" } as const;
 
 export function Notice({ look = "info", title, children, role }: { look?: keyof typeof NOTICE_LOOKS; title: string; children?: ReactNode; role?: "alert" | "status" }) {
     return (
-        <div role={role} className={`flex flex-col gap-2 rounded-m p-4 ${NOTICE_LOOKS[look]}`}>
+        <div role={role} className={`flex flex-col gap-2 rounded-s border-l-4 p-4 ${NOTICE_LOOKS[look]}`}>
             <p className={`font-semibold ${NOTICE_TITLE[look]}`}>{title}</p>
             {children}
         </div>
@@ -66,7 +66,7 @@ export function StatePill({ state }: { state: SessionState }) {
     const label = STATE_LABELS[state];
     if (!label) return null;
     const mark = state === "done" ? "✓ " : "";
-    return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATE_LOOKS[state] ?? ""}`}>{mark}{label}</span>;
+    return <span className={`inline-flex items-center rounded-s px-2 py-0.5 text-xs font-semibold ${STATE_LOOKS[state] ?? ""}`}>{mark}{label}</span>;
 }
 
 /** The three ways to mark a session. Pressing the one already chosen clears it. */
@@ -79,7 +79,7 @@ export function Marks({ status, onMark, label, tight = false }: { status: Sessio
                     type="button"
                     aria-pressed={status === mark.status}
                     onClick={() => onMark(status === mark.status ? "pending" : mark.status)}
-                    className={`min-h-11 rounded-full border border-control px-3.5 text-[13px] font-semibold transition-colors aria-pressed:border-ok aria-pressed:bg-ok-wash aria-pressed:text-ok aria-pressed:before:content-['✓_'] hover:bg-sunk ${tight ? "blocks:xl:min-h-9 blocks:xl:px-2.5 blocks:xl:text-xs" : ""}`}
+                    className={`min-h-11 rounded-m border border-control px-3.5 text-[13px] font-semibold transition-colors aria-pressed:border-ok aria-pressed:bg-ok-wash aria-pressed:text-ok aria-pressed:before:content-['✓_'] hover:bg-sunk ${tight ? "2xl:min-h-9 2xl:px-2.5 2xl:text-xs" : ""}`}
                 >
                     {mark.label}
                 </button>
@@ -104,10 +104,10 @@ export function SessionRow({ item, onMark, showDate, linkTo, compact = false }: 
     const { session, state, subject } = item;
     const over = state === "done" || state === "partial" || state === "skipped";
     return (
-        <li className={`fade-in grid grid-cols-[4.25rem_1fr] gap-3 rounded-m bg-raised p-3 notebook:rounded-none notebook:bg-transparent notebook:px-1 notebook:py-3.5 notebook:not-first:border-t notebook:not-first:border-dotted notebook:not-first:border-line ${compact ? "blocks:xl:grid-cols-1 blocks:xl:gap-1" : ""}`}>
-            <div className="pt-0.5 text-sm font-semibold blocks:text-[15px] notebook:font-display notebook:text-base">
-                <span className="font-time tabular-nums notebook:font-display">{session.startTime}</span>
-                <span className="block text-xs font-normal text-muted">{showDate ?? minutesLabel(durationMinutes(session))}</span>
+        <li className={`fade-in grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-1 border-t border-line py-4 first:border-t-0 sm:grid-cols-[5.5rem_1fr] ${compact ? "2xl:grid-cols-1" : ""}`}>
+            <div className="pt-0.5">
+                <span className="block font-time text-lg font-semibold leading-tight tabular-nums">{session.startTime}</span>
+                <span className="block text-xs text-muted">{showDate ?? minutesLabel(durationMinutes(session))}</span>
             </div>
             <div className="flex min-w-0 flex-col gap-1.5">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -120,7 +120,7 @@ export function SessionRow({ item, onMark, showDate, linkTo, compact = false }: 
                 <p className="text-[13px] text-muted">
                     {subject} · <TimeRange session={session} />
                 </p>
-                {/* In the wide week grid of the blocks style the columns are narrow: the marks stay, in a tighter size. */}
+                {/* In the wide week grid the columns are narrow: the marks stay, in a tighter size. */}
                 <Marks status={session.status} onMark={onMark} label={`Si shkoi: ${session.title}`} tight={compact} />
             </div>
         </li>
@@ -129,9 +129,9 @@ export function SessionRow({ item, onMark, showDate, linkTo, compact = false }: 
 
 export function ScreenTitle({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
     return (
-        <header className="flex flex-col gap-1">
-            {eyebrow && <p className="text-[13px] text-muted notebook:font-display notebook:italic blocks:font-time blocks:text-xs blocks:uppercase blocks:tracking-wider">{eyebrow}</p>}
-            <h1 className="text-3xl leading-tight">{title}</h1>
+        <header className="flex flex-col gap-1 border-b border-line pb-4">
+            {eyebrow && <p className="label">{eyebrow}</p>}
+            <h1 className="text-[28px] leading-tight sm:text-4xl">{title}</h1>
             {children}
         </header>
     );
@@ -139,7 +139,7 @@ export function ScreenTitle({ eyebrow, title, children }: { eyebrow?: string; ti
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
     return (
-        <section className="flex flex-col gap-4 py-8">
+        <section className="flex flex-col gap-4 rounded-m border border-dashed border-control p-6 sm:p-8">
             <h2 className="text-2xl">{title}</h2>
             {children}
         </section>
