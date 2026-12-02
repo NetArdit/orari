@@ -3,7 +3,33 @@ import type { ApiFailure } from "../api/client.ts";
 import { useServices } from "../app/services.tsx";
 import { navigate } from "../router/useRoute.ts";
 import { Field, INPUT } from "../ui/forms.tsx";
-import { Button, buttonClass, Link, Notice, ScreenTitle } from "../ui/primitives.tsx";
+import type { ReactNode } from "react";
+import { Icon } from "../ui/Icon.tsx";
+import { Button, buttonClass, Link, Notice } from "../ui/primitives.tsx";
+
+/** The frame of every sign-in screen: the product's rail motif and the heading on one side, the form on the other. */
+function AuthShell({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <div className="mx-auto grid w-full max-w-4xl gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] md:items-center md:gap-16">
+            <div className="flex flex-col gap-5">
+                <svg aria-hidden="true" viewBox="0 0 220 150" className="h-auto w-44 md:w-64" fill="none">
+                    <path d="M34 8v134" stroke="var(--line)" strokeWidth="3" strokeLinecap="round" />
+                    <circle cx="34" cy="26" r="8" fill="var(--h0)" />
+                    <rect x="56" y="8" width="150" height="38" rx="14" fill="var(--h0-wash)" />
+                    <rect x="56" y="8" width="6" height="38" rx="3" fill="var(--h0)" />
+                    <path d="M34 62h172" stroke="var(--now)" strokeWidth="3" strokeLinecap="round" />
+                    <path d="M12 53l11 9-11 9z" fill="var(--now)" />
+                    <circle cx="34" cy="100" r="8" fill="var(--h1)" />
+                    <rect x="56" y="80" width="110" height="46" rx="14" fill="var(--h1-wash)" />
+                    <rect x="56" y="80" width="6" height="46" rx="3" fill="var(--h1)" />
+                    <circle cx="34" cy="140" r="5" fill="var(--control)" />
+                </svg>
+                <h1 className="text-4xl sm:text-5xl">{title}</h1>
+            </div>
+            <div className="panel flex flex-col gap-5 !p-6 sm:!p-8">{children}</div>
+        </div>
+    );
+}
 
 /** The server's own message for a failure, or ours if it sent none. */
 const messageOf = (failure: ApiFailure) => failure.message;
@@ -88,8 +114,7 @@ export function SignInScreen() {
     };
 
     return (
-        <>
-            <ScreenTitle title="Sign in" />
+        <AuthShell title="Sign in">
             <ModeNotice />
             <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
                 {failure && (
@@ -105,18 +130,18 @@ export function SignInScreen() {
                     <Button type="submit" look="primary" disabled={working || accountsOff(state) || !email || !password}>
                         {working ? "Signing in…" : "Sign in"}
                     </Button>
-                    <Link to={{ name: "forgot" }} className="font-semibold text-accent underline-offset-2 hover:underline">
+                    <Link to={{ name: "forgot" }} className="font-bold underline underline-offset-4">
                         Forgot your password?
                     </Link>
                 </div>
             </form>
             <p className="text-muted">
                 No account yet?{" "}
-                <Link to={{ name: "signUp" }} className="font-semibold text-accent underline-offset-2 hover:underline">
+                <Link to={{ name: "signUp" }} className="font-bold underline underline-offset-4">
                     Sign up
                 </Link>
             </p>
-        </>
+        </AuthShell>
     );
 }
 
@@ -141,8 +166,7 @@ export function SignUpScreen() {
 
     if (done) {
         return (
-            <>
-                <ScreenTitle title="Check your e-mail" />
+            <AuthShell title="Check your e-mail">
                 <Notice look="ok" role="status" title="We sent you a confirmation link">
                     <p className="text-sm">
                         If {form.email} is new to us, you will find a link there to confirm it. If it already has an account, you will get a different message instead. The link is valid for 24 hours.
@@ -152,7 +176,7 @@ export function SignUpScreen() {
                 <Link to={{ name: "signIn" }} className={buttonClass("primary", "self-start")}>
                     Sign in
                 </Link>
-            </>
+            </AuthShell>
         );
     }
 
@@ -161,8 +185,7 @@ export function SignUpScreen() {
     const generic = failure && field === null;
 
     return (
-        <>
-            <ScreenTitle title="Sign up" />
+        <AuthShell title="Sign up">
             <ModeNotice />
             <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
                 {generic && (
@@ -189,11 +212,11 @@ export function SignUpScreen() {
                             checked={form.confirmsAge16}
                             onChange={(e) => setForm({ ...form, confirmsAge16: e.target.checked })}
                             aria-invalid={field === "age"}
-                            className="mt-1 size-5 accent-[var(--accent)]"
+                            className="mt-1 size-5 accent-[var(--primary)]"
                         />
                         <span>I declare that I am 16 years old or older.</span>
                     </label>
-                    {field === "age" && failure && <p className="text-[13px] font-semibold text-bad">{messageOf(failure)}</p>}
+                    {field === "age" && failure && <p className="text-[13px] font-bold text-bad">{messageOf(failure)}</p>}
                 </div>
                 <p className="text-[13px] text-muted">The text you give the AI for a plan is sent to an outside AI provider. Do not write anything you would not share with others.</p>
                 <Button type="submit" look="primary" className="self-start" disabled={working || accountsOff(state)}>
@@ -202,11 +225,11 @@ export function SignUpScreen() {
             </form>
             <p className="text-muted">
                 Already have an account?{" "}
-                <Link to={{ name: "signIn" }} className="font-semibold text-accent underline-offset-2 hover:underline">
+                <Link to={{ name: "signIn" }} className="font-bold underline underline-offset-4">
                     Sign in
                 </Link>
             </p>
-        </>
+        </AuthShell>
     );
 }
 
@@ -230,8 +253,7 @@ export function ForgotScreen() {
     };
 
     return (
-        <>
-            <ScreenTitle title="Forgot password" />
+        <AuthShell title="Forgot password">
             <ModeNotice />
             {sent ? (
                 <Notice look="ok" role="status" title="Check your e-mail">
@@ -246,10 +268,10 @@ export function ForgotScreen() {
                     </Button>
                 </form>
             )}
-            <Link to={{ name: "signIn" }} className="font-semibold text-accent underline-offset-2 hover:underline">
+            <Link to={{ name: "signIn" }} className="font-bold underline underline-offset-4">
                 Back to sign in
             </Link>
-        </>
+        </AuthShell>
     );
 }
 
@@ -285,41 +307,38 @@ export function ResetScreen() {
 
     if (!token.current && !done) {
         return (
-            <>
-                <ScreenTitle title="New password" />
+            <AuthShell title="New password">
                 <Notice look="bad" title="This link is incomplete">
                     <p className="text-sm">Open the link exactly as it arrived in your e-mail, or ask for a new one.</p>
                 </Notice>
                 <Link to={{ name: "forgot" }} className={buttonClass("secondary", "self-start")}>
                     Ask for a new link
                 </Link>
-            </>
+            </AuthShell>
         );
     }
 
     if (done) {
         return (
-            <>
-                <ScreenTitle title="Password changed" />
+            <AuthShell title="Password changed">
                 <Notice look="ok" role="status" title="Sign in with your new password">
                     <p className="text-sm">For safety, every other device was signed out. We did not sign you in: sign in now with your new password.</p>
                 </Notice>
                 <Link to={{ name: "signIn" }} className={buttonClass("primary", "self-start")}>
                     Sign in
                 </Link>
-            </>
+            </AuthShell>
         );
     }
 
     const field = fieldFor(failure?.code);
     return (
-        <>
-            <ScreenTitle title="New password" />
+        <AuthShell title="New password">
             <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
                 {failure && field === null && (
                     <Notice look="bad" role="alert" title={messageOf(failure)}>
                         {failure.code === "TOKEN_INVALID" && (
-                            <Link to={{ name: "forgot" }} className="font-semibold underline">
+                            <Link to={{ name: "forgot" }} className="font-bold underline">
                                 Ask for a new link
                             </Link>
                         )}
@@ -336,7 +355,7 @@ export function ResetScreen() {
                     {working ? "Saving…" : "Set the password"}
                 </Button>
             </form>
-        </>
+        </AuthShell>
     );
 }
 
@@ -365,8 +384,7 @@ export function VerifyScreen() {
     }, [api, account]);
 
     return (
-        <>
-            <ScreenTitle title="Confirm e-mail" />
+        <AuthShell title="Confirm e-mail">
             {status === "working" && <p role="status" className="text-muted">Confirming…</p>}
             {status === "done" && (
                 <>
@@ -388,7 +406,7 @@ export function VerifyScreen() {
                     </Link>
                 </>
             )}
-        </>
+        </AuthShell>
     );
 }
 
@@ -398,7 +416,7 @@ type Outcome = { kind: "ok" | "bad"; text: string } | null;
 function ResultLine({ outcome }: { outcome: Outcome }) {
     if (!outcome) return null;
     return (
-        <p role={outcome.kind === "bad" ? "alert" : "status"} className={`text-sm font-semibold ${outcome.kind === "bad" ? "text-bad" : "text-ok"}`}>
+        <p role={outcome.kind === "bad" ? "alert" : "status"} className={`text-sm font-bold ${outcome.kind === "bad" ? "text-bad" : "text-ok"}`}>
             {outcome.text}
         </p>
     );
@@ -545,10 +563,10 @@ export function AccountPanel() {
             )}
             {state.status === "signedIn" && (
                 <>
-                    <div className="flex items-center gap-3 rounded-m border border-line bg-raised p-4" data-testid="account-summary">
-                        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-lg font-bold text-on-accent">{state.user.name.trim().charAt(0).toUpperCase() || "?"}</span>
+                    <div className="flex items-center gap-4" data-testid="account-summary">
+                        <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-primary text-xl font-extrabold text-on-primary">{state.user.name.trim().charAt(0).toUpperCase() || "?"}</span>
                         <p className="min-w-0">
-                            <span className="block truncate font-semibold">{state.user.name}</span>
+                            <span className="block truncate text-lg font-extrabold">{state.user.name}</span>
                             <span className="block truncate text-sm text-muted">{state.user.email}</span>
                         </p>
                     </div>
@@ -556,7 +574,7 @@ export function AccountPanel() {
                         <Notice look="warn" title="Your e-mail is not confirmed">
                             <p className="text-sm">The AI opens once you confirm it.</p>
                             {resent ? (
-                                <p role="status" className="text-sm font-semibold">We sent you a new link.</p>
+                                <p role="status" className="text-sm font-bold">We sent you a new link.</p>
                             ) : (
                                 <Button className="self-start" onClick={() => void api.account.resendVerification().then((r) => (r.ok ? setResent(true) : setError(r.message)))}>
                                     Send the link again
@@ -564,38 +582,36 @@ export function AccountPanel() {
                             )}
                         </Notice>
                     )}
-                    {error && <p role="alert" className="text-sm font-semibold text-bad">{error}</p>}
+                    {error && <p role="alert" className="text-sm font-bold text-bad">{error}</p>}
 
-                    <details className="group rounded-m border border-line bg-raised" data-testid="account-name">
-                        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold">
-                            <span>Name<span className="block text-[13px] font-normal text-muted">Shown on your account</span></span>
-                            <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">⌄</span>
-                        </summary>
-                        <div className="border-t border-line p-4">
-                            <NameForm initial={state.user.name} />
-                        </div>
-                    </details>
-                    <details className="group rounded-m border border-line bg-raised" data-testid="account-email">
-                        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold">
-                            <span>E-mail<span className="block text-[13px] font-normal text-muted">{state.user.email}</span></span>
-                            <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">⌄</span>
-                        </summary>
-                        <div className="border-t border-line p-4">
-                            <EmailForm current={state.user.email} />
-                        </div>
-                    </details>
-                    <details className="group rounded-m border border-line bg-raised" data-testid="account-password">
-                        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold">
-                            <span>Password<span className="block text-[13px] font-normal text-muted">Change it, other devices are signed out</span></span>
-                            <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">⌄</span>
-                        </summary>
-                        <div className="border-t border-line p-4">
-                            <PasswordForm />
-                        </div>
-                    </details>
+                    <Row testid="account-name" title="Name" sub="Shown on your account">
+                        <NameForm initial={state.user.name} />
+                    </Row>
+                    <Row testid="account-email" title="E-mail" sub={state.user.email}>
+                        <EmailForm current={state.user.email} />
+                    </Row>
+                    <Row testid="account-password" title="Password" sub="Change it, other devices are signed out">
+                        <PasswordForm />
+                    </Row>
                 </>
             )}
         </section>
+    );
+}
+
+/** One editable part of the account, closed until it is wanted. */
+function Row({ testid, title, sub, children }: { testid: string; title: string; sub: string; children: ReactNode }) {
+    return (
+        <details className="fold rounded-2xl bg-sunk px-4" data-testid={testid}>
+            <summary className="min-h-14 font-bold">
+                <span className="min-w-0">
+                    {title}
+                    <span className="block truncate text-[13px] font-normal text-muted">{sub}</span>
+                </span>
+                <Icon name="down" size={20} className="chev text-muted" />
+            </summary>
+            <div className="pb-4 pt-1">{children}</div>
+        </details>
     );
 }
 
@@ -608,7 +624,7 @@ export function LogOutButton() {
         <button
             type="button"
             onClick={() => void account.signOut()}
-            className="mt-2 inline-flex min-h-11 items-center justify-center rounded-m bg-[#b42318] px-5 font-semibold text-white hover:bg-[#912018] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#b42318] sm:self-start"
+            className="btn self-start bg-[#b42318] text-white hover:bg-[#912018] focus-visible:outline-[#b42318]"
         >
             Log out
         </button>

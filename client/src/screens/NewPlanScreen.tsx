@@ -6,7 +6,8 @@ import type { CommitmentDraft, CommitmentKind, Difficulty, Energy, PlanFormState
 import { navigate } from "../router/useRoute.ts";
 import { useFlow, useServices, useStoreState } from "../app/services.tsx";
 import { Field, INPUT } from "../ui/forms.tsx";
-import { AccountRecovery, Button, buttonClass, Link, Notice, ScreenTitle } from "../ui/primitives.tsx";
+import { Icon } from "../ui/Icon.tsx";
+import { AccountRecovery, Button, Notice, ScreenTitle } from "../ui/primitives.tsx";
 import type { FieldError } from "../api/types.ts";
 
 const WEEKDAY_NAMES: Record<Weekday, string> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
@@ -15,6 +16,7 @@ const MODES: [PlanMode, string][] = [["general", "General"], ["exam", "Exam"], [
 const DIFFICULTIES: [Difficulty, string][] = [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]];
 const COMMITMENT_KINDS: [CommitmentKind, string][] = [["work", "Work"], ["school", "School"], ["commute", "Commute"], ["meal", "Meal"], ["sleep", "Sleep"], ["family", "Family"], ["gym", "Gym"], ["other", "Other"]];
 const ENERGY: [Energy | "", string][] = [["", "—"], ["high", "High"], ["medium", "Medium"], ["low", "Low"]];
+const EXAMPLES = ["I have my Maths exam on 30 October, chapters 3 to 5. I work from 9 to 5. I don't want to study on Sundays.", "Learn the basics of Spanish in six weeks, half an hour a day, mostly in the evening.", "Finish my project report by Friday. I am free after 6 pm on weekdays."];
 
 function Select<T extends string>({ value, options, onChange, ...rest }: { value: T; options: [T, string][]; onChange: (value: T) => void } & Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "value" | "onChange">) {
     return (
@@ -25,6 +27,36 @@ function Select<T extends string>({ value, options, onChange, ...rest }: { value
                 </option>
             ))}
         </select>
+    );
+}
+
+/** A choice among a few words, shown as chips: one is chosen, and the chosen one carries a check, not only a colour. */
+function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (value: T) => void }) {
+    return (
+        <div role="radiogroup" aria-label={label} className="seg">
+            {options.map(([v, text]) => (
+                <button key={v} type="button" role="radio" aria-checked={value === v} className="chip" onClick={() => onChange(v)}>
+                    {value === v && <Icon name="check" size={16} />}
+                    {text}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+/** Where the person is in making a plan. */
+function Steps({ current }: { current: 1 | 2 | 3 }) {
+    const steps = ["Describe", "Check", "Create"];
+    return (
+        <ol aria-label="Steps" className="flex items-center gap-2 text-[13px] font-bold">
+            {steps.map((name, i) => (
+                <li key={name} aria-current={current === i + 1 ? "step" : undefined} className="flex items-center gap-2">
+                    <span className={`num grid size-7 place-items-center rounded-full ${current === i + 1 ? "bg-primary text-on-primary" : current > i + 1 ? "bg-ok-wash text-ok" : "bg-sunk text-muted"}`}>{current > i + 1 ? <Icon name="check" size={14} /> : i + 1}</span>
+                    <span className={current === i + 1 ? "" : "text-muted"}>{name}</span>
+                    {i < steps.length - 1 && <span aria-hidden="true" className="mx-1 h-0.5 w-6 rounded bg-line" />}
+                </li>
+            ))}
+        </ol>
     );
 }
 
@@ -42,6 +74,7 @@ export function NewPlanScreen() {
     const [form, setForm] = useState<PlanFormState>(() => emptyPlanForm(today));
     const [questions, setQuestions] = useState<string[]>([]);
     const [newDate, setNewDate] = useState("");
+    const [activeDay, setActiveDay] = useState<Weekday>("mon");
 
     const update = (change: (draft: PlanFormState) => void) =>
         setForm((previous) => {
@@ -79,12 +112,23 @@ export function NewPlanScreen() {
         const working = parseState.status === "working";
         return (
             <>
+                <Steps current={1} />
                 <ScreenTitle eyebrow="New plan" title="What do you want to learn?" />
-                <p className="text-muted">Write it as if you were telling a friend: the subject, until when, and when you are free. Anything you leave out, the AI works out for you and builds the plan right away.</p>
+                <p className="text-lg text-muted">Write it as if you were telling a friend: the subject, until when, and when you are free. Anything you leave out, the AI works out for you and builds the plan right away.</p>
 
                 <Field label="Your description" hint="Don't worry about spelling.">
-                    {(props) => <textarea {...props} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={7} className={`${INPUT} py-2.5`} placeholder="e.g. I have my Maths exam on 30 October, chapters 3 to 5. I work from 9 to 5. I don't want to study on Sundays." />}
+                    {(props) => <textarea {...props} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={7} className={`${INPUT} !rounded-[22px] text-lg`} placeholder="e.g. I have my Maths exam on 30 October, chapters 3 to 5. I work from 9 to 5. I don't want to study on Sundays." />}
                 </Field>
+                <div className="flex flex-col gap-2">
+                    <p className="eyebrow">Or start from an example</p>
+                    <div className="seg">
+                        {EXAMPLES.map((example) => (
+                            <button key={example} type="button" className="chip !h-auto !min-h-11 !w-full !justify-start !rounded-2xl !py-2.5 text-left" onClick={() => setText(example)}>
+                                {example}
+                            </button>
+                        ))}
+                    </div>
+                </div>
 
                 {failure && (
                     <Notice look="bad" role="alert" title={failure.message}>
@@ -94,7 +138,11 @@ export function NewPlanScreen() {
                 )}
 
                 {working ? (
-                    <div role="status" className="flex flex-col gap-2">
+                    <div role="status" className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-2" aria-hidden="true">
+                            <div className="skeleton h-10 w-1/2" />
+                            <div className="skeleton h-10 w-3/4" />
+                        </div>
                         <p className="text-muted">Reading your description… this usually takes under a minute.</p>
                         <Button className="self-start" onClick={() => parse.cancel()}>
                             Stop
@@ -103,6 +151,7 @@ export function NewPlanScreen() {
                 ) : (
                     <div className="flex flex-wrap gap-2">
                         <Button look="primary" onClick={() => parse.start(text)}>
+                            <Icon name="spark" size={18} />
                             Continue
                         </Button>
                         <Button look="quiet" onClick={() => { setForm(emptyPlanForm(today)); setStep("check"); }}>
@@ -115,9 +164,12 @@ export function NewPlanScreen() {
         );
     }
 
+    const entry = form.days[activeDay];
+    const idxOf = (day: Weekday) => WEEKDAYS.filter((x) => form.days[x].mode !== "unset").indexOf(day);
+
     return (
         <form
-            className="flex flex-col gap-6"
+            className="flex flex-col gap-7"
             onSubmit={(event) => {
                 event.preventDefault();
                 create.reset();
@@ -125,6 +177,7 @@ export function NewPlanScreen() {
             }}
             noValidate
         >
+            <Steps current={creating ? 3 : 2} />
             <ScreenTitle eyebrow="New plan" title="Did we understand you correctly?">
                 <p className="text-muted">Correct anything that is off, then create the schedule.</p>
             </ScreenTitle>
@@ -156,7 +209,8 @@ export function NewPlanScreen() {
                 </Notice>
             )}
 
-            <section className="flex flex-col gap-4">
+            <section className="panel flex flex-col gap-4">
+                <h2 className="text-xl">What and when</h2>
                 <Field label="Subject" errors={at("subject")}>
                     {(props) => <input {...props} type="text" value={form.subject} maxLength={120} onChange={(e) => update((d) => void (d.subject = e.target.value))} className={INPUT} />}
                 </Field>
@@ -190,76 +244,85 @@ export function NewPlanScreen() {
                 </div>
             </section>
 
-            <fieldset className="flex flex-col gap-3">
-                <legend className="text-lg font-semibold">When you are free</legend>
+            <fieldset className="panel flex flex-col gap-4">
+                <legend className="mb-3 text-xl font-extrabold">When you are free</legend>
                 <p className="text-[13px] text-muted">For each day choose: leave it unset, mark the hours when you study, or mark a rest day. If no day is set, any day can be planned.</p>
-                {errorsAt(fieldErrors, "weeklyAvailability").length > 0 && at("weeklyAvailability").map((m) => <p key={m} className="text-[13px] font-semibold text-bad">{m}</p>)}
-                {WEEKDAYS.map((day) => {
-                    const entry = form.days[day];
-                    return (
-                        <div key={day} className="flex flex-col gap-2 rounded-m border border-line bg-raised p-3">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="font-semibold">{WEEKDAY_NAMES[day]}</span>
-                                <select
-                                    aria-label={`${WEEKDAY_NAMES[day]}: what happens`}
-                                    value={entry.mode}
-                                    onChange={(e) => update((d) => { const mode = e.target.value as "unset" | "free" | "off"; d.days[day].mode = mode; if (mode === "free" && d.days[day].windows.length === 0) d.days[day].windows = [{ start: "17:00", end: "19:00" }]; })}
-                                    className={`${INPUT} w-auto`}
-                                >
-                                    <option value="unset">Not set</option>
-                                    <option value="free">Study</option>
-                                    <option value="off">Rest</option>
-                                </select>
-                            </div>
-                            {entry.mode === "free" && (
-                                <div className="flex flex-col gap-2">
-                                    {entry.windows.map((w, i) => {
-                                        const idx = WEEKDAYS.filter((x) => form.days[x].mode !== "unset").indexOf(day);
-                                        const errs = errorsAt(fieldErrors, `weeklyAvailability.${idx}.windows.${i}`);
-                                        return (
-                                            <div key={i} className="flex flex-wrap items-center gap-2">
-                                                <input aria-label={`${WEEKDAY_NAMES[day]}, from`} aria-invalid={errs.length > 0} type="time" value={w.start} onChange={(e) => update((d) => void (d.days[day].windows[i]!.start = e.target.value))} className={`${INPUT} w-auto font-time`} />
-                                                <span aria-hidden="true">–</span>
-                                                <input aria-label={`${WEEKDAY_NAMES[day]}, until`} aria-invalid={errs.length > 0} type="time" value={w.end} onChange={(e) => update((d) => void (d.days[day].windows[i]!.end = e.target.value))} className={`${INPUT} w-auto font-time`} />
-                                                <Button look="quiet" aria-label={`Remove time ${i + 1} of ${WEEKDAY_NAMES[day]}`} onClick={() => update((d) => void d.days[day].windows.splice(i, 1))}>
-                                                    Remove
-                                                </Button>
-                                                {errs.length > 0 && <span className="text-[13px] font-semibold text-bad">{errs.join(" ")}</span>}
-                                            </div>
-                                        );
-                                    })}
-                                    {entry.windows.length < LIMITS.windowsPerDay && (
-                                        <Button look="quiet" className="self-start" onClick={() => update((d) => void d.days[day].windows.push({ start: "20:00", end: "21:00" }))}>
-                                            + Add a time
+                {errorsAt(fieldErrors, "weeklyAvailability").length > 0 && at("weeklyAvailability").map((m) => <p key={m} className="text-[13px] font-bold text-bad">{m}</p>)}
+                <div className="ribbon" role="group" aria-label="Pick a day">
+                    {WEEKDAYS.map((day) => {
+                        const mode = form.days[day].mode;
+                        return (
+                            <button key={day} type="button" aria-pressed={activeDay === day} aria-label={`${WEEKDAY_NAMES[day]}: ${mode === "free" ? "study" : mode === "off" ? "rest" : "not set"}`} onClick={() => setActiveDay(day)} className="!bg-sunk aria-pressed:!bg-primary">
+                                <span className="w">{WEEKDAY_SHORT[day]}</span>
+                                <span className="d" aria-hidden="true">{mode === "free" ? "●" : mode === "off" ? "–" : "·"}</span>
+                                <span className="w text-[11px]" aria-hidden="true">{mode === "free" ? "Study" : mode === "off" ? "Rest" : " "}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+                <div className="flex flex-col gap-3 rounded-2xl bg-sunk p-4">
+                    <p className="font-extrabold">{WEEKDAY_NAMES[activeDay]}</p>
+                    <div role="radiogroup" aria-label={`${WEEKDAY_NAMES[activeDay]}: what happens`} className="seg">
+                        {([["unset", "Not set"], ["free", "Study"], ["off", "Rest"]] as const).map(([mode, label]) => (
+                            <button
+                                key={mode}
+                                type="button"
+                                role="radio"
+                                aria-checked={entry.mode === mode}
+                                className="chip"
+                                onClick={() => update((d) => { d.days[activeDay].mode = mode; if (mode === "free" && d.days[activeDay].windows.length === 0) d.days[activeDay].windows = [{ start: "17:00", end: "19:00" }]; })}
+                            >
+                                {entry.mode === mode && <Icon name="check" size={16} />}
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                    {entry.mode === "free" && (
+                        <div className="flex flex-col gap-2">
+                            {entry.windows.map((w, i) => {
+                                const errs = errorsAt(fieldErrors, `weeklyAvailability.${idxOf(activeDay)}.windows.${i}`);
+                                return (
+                                    <div key={i} className="flex flex-wrap items-center gap-2">
+                                        <input aria-label={`${WEEKDAY_NAMES[activeDay]}, from`} aria-invalid={errs.length > 0} type="time" value={w.start} onChange={(e) => update((d) => void (d.days[activeDay].windows[i]!.start = e.target.value))} className={`${INPUT} !w-auto num`} />
+                                        <span aria-hidden="true">–</span>
+                                        <input aria-label={`${WEEKDAY_NAMES[activeDay]}, until`} aria-invalid={errs.length > 0} type="time" value={w.end} onChange={(e) => update((d) => void (d.days[activeDay].windows[i]!.end = e.target.value))} className={`${INPUT} !w-auto num`} />
+                                        <Button look="quiet" aria-label={`Remove time ${i + 1} of ${WEEKDAY_NAMES[activeDay]}`} onClick={() => update((d) => void d.days[activeDay].windows.splice(i, 1))}>
+                                            Remove
                                         </Button>
-                                    )}
-                                </div>
+                                        {errs.length > 0 && <span className="text-[13px] font-bold text-bad">{errs.join(" ")}</span>}
+                                    </div>
+                                );
+                            })}
+                            {entry.windows.length < LIMITS.windowsPerDay && (
+                                <Button look="quiet" className="self-start" onClick={() => update((d) => void d.days[activeDay].windows.push({ start: "20:00", end: "21:00" }))}>
+                                    + Add a time
+                                </Button>
                             )}
                         </div>
-                    );
-                })}
+                    )}
+                </div>
             </fieldset>
 
-            <fieldset className="flex flex-col gap-3">
-                <legend className="text-lg font-semibold">When you are busy</legend>
+            <fieldset className="panel flex flex-col gap-4">
+                <legend className="mb-3 text-xl font-extrabold">When you are busy</legend>
                 <p className="text-[13px] text-muted">Work, school, sleep, commuting. Sessions are never placed over them. Sleep from 23:00 to 07:00 is assumed unless you add your own.</p>
                 {form.commitments.map((c: CommitmentDraft, i) => {
                     const errs = errorsAt(fieldErrors, `commitments.${i}`);
                     return (
-                        <div key={i} className="flex flex-col gap-3 rounded-m border border-line bg-raised p-3">
+                        <div key={i} className="flex flex-col gap-3 rounded-2xl bg-sunk p-4">
                             <div className="grid gap-3 sm:grid-cols-2">
                                 <Field label="Name" errors={errorsAt(fieldErrors, `commitments.${i}.label`)}>
                                     {(props) => <input {...props} type="text" value={c.label} maxLength={60} onChange={(e) => update((d) => void (d.commitments[i]!.label = e.target.value))} className={INPUT} />}
                                 </Field>
                                 <Field label="Kind">{(props) => <Select {...props} value={c.kind} options={COMMITMENT_KINDS} onChange={(v) => update((d) => void (d.commitments[i]!.kind = v))} />}</Field>
                                 <Field label="From" errors={errorsAt(fieldErrors, `commitments.${i}.start`)}>
-                                    {(props) => <input {...props} type="time" value={c.start} onChange={(e) => update((d) => void (d.commitments[i]!.start = e.target.value))} className={`${INPUT} font-time`} />}
+                                    {(props) => <input {...props} type="time" value={c.start} onChange={(e) => update((d) => void (d.commitments[i]!.start = e.target.value))} className={`${INPUT} num`} />}
                                 </Field>
                                 <Field label="Until" hint="May pass midnight." errors={errorsAt(fieldErrors, `commitments.${i}.end`)}>
-                                    {(props) => <input {...props} type="time" value={c.end} onChange={(e) => update((d) => void (d.commitments[i]!.end = e.target.value))} className={`${INPUT} font-time`} />}
+                                    {(props) => <input {...props} type="time" value={c.end} onChange={(e) => update((d) => void (d.commitments[i]!.end = e.target.value))} className={`${INPUT} num`} />}
                                 </Field>
                             </div>
-                            <div role="group" aria-label="Days" className="flex flex-wrap gap-1.5">
+                            <div role="group" aria-label="Days" className="seg">
                                 {WEEKDAYS.map((day) => (
                                     <button
                                         key={day}
@@ -267,14 +330,15 @@ export function NewPlanScreen() {
                                         aria-pressed={c.days.includes(day)}
                                         aria-label={WEEKDAY_NAMES[day]}
                                         onClick={() => update((d) => { const list = d.commitments[i]!.days; const at = list.indexOf(day); if (at === -1) list.push(day); else list.splice(at, 1); })}
-                                        className="min-h-11 min-w-11 rounded-m border border-control px-3 text-[13px] font-semibold aria-pressed:border-accent aria-pressed:bg-accent-wash aria-pressed:text-accent aria-pressed:before:content-['✓_']"
+                                        className="chip !min-w-11 !px-3"
                                     >
+                                        {c.days.includes(day) && <Icon name="check" size={14} />}
                                         {WEEKDAY_SHORT[day]}
                                     </button>
                                 ))}
                                 <span className="self-center text-[13px] text-muted">{c.days.length === 0 ? "every day" : ""}</span>
                             </div>
-                            {errs.length > 0 && <p className="text-[13px] font-semibold text-bad">{errs.join(" ")}</p>}
+                            {errs.length > 0 && <p className="text-[13px] font-bold text-bad">{errs.join(" ")}</p>}
                             <Button look="danger" className="self-start" onClick={() => update((d) => void d.commitments.splice(i, 1))}>
                                 Remove
                             </Button>
@@ -288,53 +352,58 @@ export function NewPlanScreen() {
                 )}
             </fieldset>
 
-            <fieldset className="flex flex-col gap-3">
-                <legend className="text-lg font-semibold">Days without study</legend>
+            <fieldset className="panel flex flex-col gap-4">
+                <legend className="mb-3 text-xl font-extrabold">Days without study</legend>
                 <p className="text-[13px] text-muted">Another exam, a trip, a holiday.</p>
+                {form.unavailableDates.length > 0 && (
+                    <div className="seg">
+                        {form.unavailableDates.map((date, i) => (
+                            <span key={date} className="inline-flex items-center gap-1 rounded-full bg-sunk py-1 pl-4 pr-1 text-sm">
+                                <span className="num">{date}</span>
+                                <button type="button" aria-label={`Remove ${date}`} onClick={() => update((d) => void d.unavailableDates.splice(i, 1))} className="grid size-11 place-items-center rounded-full hover:bg-line">
+                                    <Icon name="x" size={16} />
+                                </button>
+                            </span>
+                        ))}
+                    </div>
+                )}
                 <div className="flex flex-wrap gap-2">
-                    {form.unavailableDates.map((date, i) => (
-                        <span key={date} className="inline-flex items-center gap-1 rounded-full bg-sunk py-1 pl-3 pr-1 text-sm">
-                            <span className="font-time tabular-nums">{date}</span>
-                            <button type="button" aria-label={`Remove ${date}`} onClick={() => update((d) => void d.unavailableDates.splice(i, 1))} className="min-h-9 min-w-9 rounded-full hover:bg-line">
-                                ×
-                            </button>
-                        </span>
-                    ))}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                    <input aria-label="New date without study" type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} className={`${INPUT} w-auto`} />
+                    <input aria-label="New date without study" type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} className={`${INPUT} !w-auto`} />
                     <Button disabled={!newDate} onClick={() => { update((d) => { if (!d.unavailableDates.includes(newDate)) d.unavailableDates.push(newDate); }); setNewDate(""); }}>
                         Add
                     </Button>
                 </div>
             </fieldset>
 
-            <fieldset className="grid gap-3 sm:grid-cols-3">
-                <legend className="mb-2 text-lg font-semibold">Energy</legend>
+            <fieldset className="panel flex flex-col gap-4">
+                <legend className="mb-3 text-xl font-extrabold">Energy</legend>
                 {(["morning", "afternoon", "evening"] as const).map((part) => (
-                    <Field key={part} label={{ morning: "In the morning", afternoon: "In the afternoon", evening: "In the evening" }[part]}>
-                        {(props) => <Select {...props} value={form.energy[part] ?? ""} options={ENERGY} onChange={(v) => update((d) => void (d.energy[part] = v === "" ? null : v))} />}
-                    </Field>
+                    <div key={part} className="flex flex-col gap-1.5">
+                        <p className="text-sm font-bold">{{ morning: "In the morning", afternoon: "In the afternoon", evening: "In the evening" }[part]}</p>
+                        <Choice label={{ morning: "In the morning", afternoon: "In the afternoon", evening: "In the evening" }[part]} value={form.energy[part] ?? ""} options={ENERGY} onChange={(v) => update((d) => void (d.energy[part] = v === "" ? null : v))} />
+                    </div>
                 ))}
             </fieldset>
 
-            {creating ? (
-                <div role="status" className="flex flex-col gap-2">
-                    <p className="text-muted">Building your schedule… this usually takes under a minute.</p>
-                    <Button className="self-start" onClick={() => create.cancel()}>
-                        Stop
-                    </Button>
-                </div>
-            ) : (
-                <div className="flex flex-wrap gap-2">
-                    <Button type="submit" look="primary">
-                        Create the schedule
-                    </Button>
-                    <Button look="quiet" onClick={() => { create.reset(); setStep("describe"); }}>
-                        Back to the description
-                    </Button>
-                </div>
-            )}
+            <div className="panel sticky bottom-28 z-10 shadow-[0_10px_30px_rgba(10,12,25,0.18)] md:bottom-4">
+                {creating ? (
+                    <div role="status" className="flex flex-col gap-2">
+                        <p className="text-muted">Building your schedule… this usually takes under a minute.</p>
+                        <Button className="self-start" onClick={() => create.cancel()}>
+                            Stop
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="flex flex-wrap gap-2">
+                        <Button type="submit" look="primary">
+                            Create the schedule
+                        </Button>
+                        <Button look="quiet" onClick={() => { create.reset(); setStep("describe"); }}>
+                            Back to the description
+                        </Button>
+                    </div>
+                )}
+            </div>
         </form>
     );
 }

@@ -1,11 +1,12 @@
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { durationMinutes } from "../domain/clock.ts";
-import type { AgendaItem, SessionState } from "../domain/progress.ts";
 import { hrefFor } from "../router/routes.ts";
 import type { Route } from "../router/routes.ts";
 import { handleLinkClick } from "../router/useRoute.ts";
+import type { SessionState } from "../domain/progress.ts";
 import type { SessionStatus, StoredSession } from "../storage/model.ts";
-import { KIND_LABELS, MARKS, minutesLabel, STATE_LABELS } from "./text.ts";
+import { Icon } from "./Icon.tsx";
+import { KIND_LABELS, MARKS, STATE_LABELS } from "./text.ts";
 
 type LinkTarget = Exclude<Route, { name: "notFound" }>;
 
@@ -17,29 +18,26 @@ export function Link({ to, className, children, ...rest }: { to: LinkTarget; cla
     );
 }
 
-const BUTTON_BASE = "inline-flex min-h-11 items-center justify-center gap-2 rounded-m px-5 font-semibold transition-colors disabled:cursor-default disabled:opacity-55";
-const BUTTON_LOOKS = {
-    primary: "bg-accent text-on-accent hover:opacity-90",
-    secondary: "border border-control bg-raised text-ink hover:bg-sunk",
-    quiet: "px-3 text-accent hover:bg-accent-wash",
-    danger: "border border-control bg-raised text-bad hover:bg-bad-wash",
-} as const;
+const LOOKS = { primary: "btn btn-primary", secondary: "btn btn-secondary", quiet: "btn btn-quiet", danger: "btn btn-danger", icon: "btn btn-icon" } as const;
 
-export function buttonClass(look: keyof typeof BUTTON_LOOKS, extra = ""): string {
-    return `${BUTTON_BASE} ${BUTTON_LOOKS[look]} ${extra}`.trim();
+export function buttonClass(look: keyof typeof LOOKS, extra = ""): string {
+    return `${LOOKS[look]} ${extra}`.trim();
 }
 
-export function Button({ look = "secondary", className = "", ...rest }: { look?: keyof typeof BUTTON_LOOKS } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export function Button({ look = "secondary", className = "", ...rest }: { look?: keyof typeof LOOKS } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
     return <button type="button" className={buttonClass(look, className)} {...rest} />;
 }
 
-const NOTICE_LOOKS = { info: "bg-sunk border-control", warn: "bg-warn-wash border-warn", bad: "bg-bad-wash border-bad", ok: "bg-ok-wash border-ok" } as const;
-const NOTICE_TITLE = { info: "text-ink", warn: "text-warn", bad: "text-bad", ok: "text-ok" } as const;
+const BANNER_ICON = { info: "spark", warn: "alert", bad: "alert", ok: "check" } as const;
 
-export function Notice({ look = "info", title, children, role }: { look?: keyof typeof NOTICE_LOOKS; title: string; children?: ReactNode; role?: "alert" | "status" }) {
+/** A message with a title, an icon and a tint: the meaning is in the words and the icon, not the colour alone. */
+export function Notice({ look = "info", title, children, role }: { look?: keyof typeof BANNER_ICON; title: string; children?: ReactNode; role?: "alert" | "status" }) {
     return (
-        <div role={role} className={`flex flex-col gap-2 rounded-s border-l-4 p-4 ${NOTICE_LOOKS[look]}`}>
-            <p className={`font-semibold ${NOTICE_TITLE[look]}`}>{title}</p>
+        <div role={role} data-look={look} className="banner">
+            <p className="banner-title">
+                <Icon name={BANNER_ICON[look]} size={20} />
+                <span>{title}</span>
+            </p>
             {children}
         </div>
     );
@@ -47,40 +45,32 @@ export function Notice({ look = "info", title, children, role }: { look?: keyof 
 
 export function KindLabel({ kind }: { kind: StoredSession["type"] }) {
     return (
-        <span className="kind text-xs font-semibold" style={{ color: "var(--kind)" }} data-kind={kind}>
+        <span className="kind" data-kind={kind}>
             {KIND_LABELS[kind]}
         </span>
     );
 }
 
-const STATE_LOOKS: Partial<Record<SessionState, string>> = {
-    done: "bg-ok-wash text-ok",
-    partial: "bg-ok-wash text-ok",
-    skipped: "bg-sunk text-muted",
-    missed: "bg-warn-wash text-warn",
-    late: "bg-warn-wash text-warn",
-    now: "bg-accent-wash text-accent",
-};
+const STATE_TAG: Partial<Record<SessionState, string>> = { done: "ok", partial: "ok", missed: "bad", late: "warn", now: "now" };
 
 export function StatePill({ state }: { state: SessionState }) {
     const label = STATE_LABELS[state];
     if (!label) return null;
-    const mark = state === "done" ? "✓ " : "";
-    return <span className={`inline-flex items-center rounded-s px-2 py-0.5 text-xs font-semibold ${STATE_LOOKS[state] ?? ""}`}>{mark}{label}</span>;
+    return (
+        <span className="tag" data-look={STATE_TAG[state]}>
+            {state === "done" ? "✓ " : ""}
+            {label}
+        </span>
+    );
 }
 
 /** The three ways to mark a session. Pressing the one already chosen clears it. */
-export function Marks({ status, onMark, label, tight = false }: { status: SessionStatus; onMark: (next: SessionStatus) => void; label: string; tight?: boolean }) {
+export function Marks({ status, onMark, label }: { status: SessionStatus; onMark: (next: SessionStatus) => void; label: string }) {
     return (
-        <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label={label} className="seg">
             {MARKS.map((mark) => (
-                <button
-                    key={mark.status}
-                    type="button"
-                    aria-pressed={status === mark.status}
-                    onClick={() => onMark(status === mark.status ? "pending" : mark.status)}
-                    className={`min-h-11 rounded-m border border-control px-3.5 text-[13px] font-semibold transition-colors aria-pressed:border-ok aria-pressed:bg-ok-wash aria-pressed:text-ok aria-pressed:before:content-['✓_'] hover:bg-sunk ${tight ? "2xl:min-h-9 2xl:px-2.5 2xl:text-xs" : ""}`}
-                >
+                <button key={mark.status} type="button" className="chip" aria-pressed={status === mark.status} onClick={() => onMark(status === mark.status ? "pending" : mark.status)}>
+                    {status === mark.status ? <Icon name="check" size={16} /> : null}
                     {mark.label}
                 </button>
             ))}
@@ -90,7 +80,7 @@ export function Marks({ status, onMark, label, tight = false }: { status: Sessio
 
 export function TimeRange({ session, className = "" }: { session: Pick<StoredSession, "startTime" | "endTime">; className?: string }) {
     return (
-        <span className={`font-time tabular-nums ${className}`}>
+        <span className={`num ${className}`}>
             {session.startTime}
             <span aria-hidden="true">–</span>
             <span className="sr-only"> until </span>
@@ -99,50 +89,88 @@ export function TimeRange({ session, className = "" }: { session: Pick<StoredSes
     );
 }
 
-/** One session as a row: when, what kind, what, how long, and the marks. Used by Today, a plan and the week. */
-export function SessionRow({ item, onMark, showDate, linkTo, compact = false }: { item: AgendaItem; onMark: (status: SessionStatus) => void; showDate?: string; linkTo: LinkTarget; compact?: boolean }) {
-    const { session, state, subject } = item;
-    const over = state === "done" || state === "partial" || state === "skipped";
-    return (
-        <li className={`fade-in grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-1 border-t border-line py-4 first:border-t-0 sm:grid-cols-[5.5rem_1fr] ${compact ? "2xl:grid-cols-1" : ""}`}>
-            <div className="pt-0.5">
-                <span className="block font-time text-lg font-semibold leading-tight tabular-nums">{session.startTime}</span>
-                <span className="block text-xs text-muted">{showDate ?? minutesLabel(durationMinutes(session))}</span>
-            </div>
-            <div className="flex min-w-0 flex-col gap-1.5">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <KindLabel kind={session.type} />
-                    <StatePill state={state} />
-                </div>
-                <Link to={linkTo} className={`font-semibold leading-snug underline-offset-2 hover:underline ${over ? "text-muted" : ""} ${state === "done" ? "line-through decoration-1" : ""}`}>
-                    {session.title}
-                </Link>
-                <p className="text-[13px] text-muted">
-                    {subject} · <TimeRange session={session} />
-                </p>
-                {/* In the wide week grid the columns are narrow: the marks stay, in a tighter size. */}
-                <Marks status={session.status} onMark={onMark} label={`Si shkoi: ${session.title}`} tight={compact} />
-            </div>
-        </li>
-    );
-}
-
+/** The title of a screen: a small line above, the heading, and whatever belongs under it. */
 export function ScreenTitle({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
     return (
-        <header className="flex flex-col gap-1 border-b border-line pb-4">
-            {eyebrow && <p className="label">{eyebrow}</p>}
-            <h1 className="text-[28px] leading-tight sm:text-4xl">{title}</h1>
+        <header className="flex flex-col gap-1.5">
+            {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+            <h1 className="text-[34px] sm:text-5xl">{title}</h1>
             {children}
         </header>
     );
 }
 
+/** Three ghost blocks on a ghost rail: what an empty screen would hold. Decorative. */
+export function GhostRail({ className = "" }: { className?: string }) {
+    return (
+        <svg aria-hidden="true" viewBox="0 0 160 110" className={`h-auto w-40 text-control ${className}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M30 6v98" opacity="0.5" />
+            <circle cx="30" cy="22" r="6" fill="var(--page)" />
+            <rect x="48" y="8" width="100" height="28" rx="10" strokeDasharray="5 6" />
+            <circle cx="30" cy="58" r="6" fill="var(--page)" />
+            <rect x="48" y="44" width="76" height="28" rx="10" strokeDasharray="5 6" />
+            <circle cx="30" cy="92" r="6" fill="var(--page)" />
+            <rect x="48" y="80" width="90" height="22" rx="10" strokeDasharray="5 6" />
+        </svg>
+    );
+}
+
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
     return (
-        <section className="flex flex-col gap-4 rounded-m border border-dashed border-control p-6 sm:p-8">
-            <h2 className="text-2xl">{title}</h2>
+        <section className="flex flex-col items-start gap-4 py-4 sm:py-8">
+            <GhostRail />
+            <h2 className="text-3xl">{title}</h2>
             {children}
         </section>
+    );
+}
+
+/** Loading: the shape of what is coming, not a spinner. */
+export function RailSkeleton() {
+    return (
+        <div role="status" aria-label="Loading" className="flex flex-col gap-3 py-2">
+            <div className="skeleton h-12 w-2/3" />
+            {[0, 1, 2].map((i) => (
+                <div key={i} className="skeleton h-24 w-full" style={{ opacity: 1 - i * 0.2 }} />
+            ))}
+            <span className="sr-only">Loading…</span>
+        </div>
+    );
+}
+
+/** A native modal dialog: focus is trapped and returned, Esc closes it, and a tap on the dim area closes it. A bottom sheet on a phone, a side panel on a laptop. */
+export function Sheet({ open, onClose, title, children, kind = "side" }: { open: boolean; onClose: () => void; title: string; children: ReactNode; kind?: "side" | "center" }) {
+    const ref = useRef<HTMLDialogElement>(null);
+    useEffect(() => {
+        const dialog = ref.current;
+        if (!dialog) return;
+        if (open && !dialog.open) dialog.showModal();
+        if (!open && dialog.open) dialog.close();
+    }, [open]);
+    return (
+        <dialog
+            ref={ref}
+            className="sheet"
+            data-kind={kind}
+            aria-label={title}
+            onClose={onClose}
+            onClick={(e) => {
+                if (e.target === e.currentTarget) onClose();
+            }}
+        >
+            {open && (
+                <div className="flex flex-col gap-5 px-5 pb-8 pt-1 sm:px-7 sm:pt-6">
+                    <div className="sheet-grip" aria-hidden="true" />
+                    <div className="flex items-start justify-between gap-3">
+                        <h2 className="text-2xl leading-tight">{title}</h2>
+                        <button type="button" className="btn btn-icon -mr-1 -mt-1 shrink-0" aria-label="Close" onClick={onClose}>
+                            <Icon name="x" />
+                        </button>
+                    </div>
+                    {children}
+                </div>
+            )}
+        </dialog>
     );
 }
 
@@ -151,14 +179,14 @@ export function AccountRecovery({ kind }: { kind: string }) {
     if (kind === "unauthenticated" || kind === "invalid_credentials") {
         return (
             <p className="text-sm">
-                <Link to={{ name: "signIn" }} className="font-semibold underline underline-offset-2">Sign in</Link>
+                <Link to={{ name: "signIn" }} className="font-bold underline underline-offset-2">Sign in</Link>
             </p>
         );
     }
     if (kind === "unverified") {
         return (
             <p className="text-sm">
-                <Link to={{ name: "me" }} className="font-semibold underline underline-offset-2">Open settings to confirm your e-mail</Link>
+                <Link to={{ name: "me" }} className="font-bold underline underline-offset-2">Open settings to confirm your e-mail</Link>
             </p>
         );
     }

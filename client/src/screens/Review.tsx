@@ -5,6 +5,7 @@ import { mondayOf, reviewWeek, suggestionsFrom } from "../domain/review.ts";
 import { applyProposal, proposalToShow, type ProposalMemory } from "../domain/schedule.ts";
 import { readCapacity, writeCapacity } from "../domain/validate.ts";
 import type { StoredPlan } from "../storage/model.ts";
+import { Icon } from "../ui/Icon.tsx";
 import { Button, Notice } from "../ui/primitives.tsx";
 import { shortDate } from "../ui/text.ts";
 
@@ -57,14 +58,22 @@ export function RescheduleProposal({ plan }: { plan: StoredPlan }) {
     };
     const fmt = (p: { date: string; startTime: string; endTime: string }) => `${shortDate(p.date)} ${p.startTime}–${p.endTime}`;
     return (
-        <section aria-labelledby="proposal-title" className="flex flex-col gap-2 rounded-s border-l-4 border-warn bg-warn-wash p-4" data-testid="reschedule">
-            <h2 id="proposal-title" className="text-base font-semibold">Move the missed sessions?</h2>
+        <section aria-labelledby="proposal-title" className="banner" data-look="warn" data-testid="reschedule">
+            <h2 id="proposal-title" className="banner-title text-lg">
+                <Icon name="alert" size={20} />
+                Move the missed sessions?
+            </h2>
             <p className="text-sm">These sessions ended without being marked done or skipped. This is a proposal: nothing changes until you confirm.</p>
             {proposal.moves.length > 0 && (
                 <ul className="flex flex-col gap-2 text-sm">
                     {proposal.moves.map((m) => (
-                        <li key={m.sessionId}>
-                            <span className="font-semibold">{m.title}</span>: <s>{fmt(m.from)}</s> → {fmt(m.to)}
+                        <li key={m.sessionId} className="rounded-2xl bg-surface p-3">
+                            <span className="font-bold">{m.title}</span>
+                            <span className="mt-1 flex flex-wrap items-center gap-2">
+                                <s className="num text-muted">{fmt(m.from)}</s>
+                                <Icon name="arrow" size={16} />
+                                <span className="num font-bold">{fmt(m.to)}</span>
+                            </span>
                             <span className="block text-[13px] text-muted">{m.reason}</span>
                         </li>
                     ))}
@@ -72,7 +81,7 @@ export function RescheduleProposal({ plan }: { plan: StoredPlan }) {
             )}
             {proposal.unplaced.length > 0 && (
                 <div className="text-sm" role="status">
-                    <p className="font-semibold">Not placed:</p>
+                    <p className="font-bold">Not placed:</p>
                     <ul className="ml-5 list-disc">
                         {proposal.unplaced.map((u) => (
                             <li key={u.sessionId}>
@@ -82,7 +91,7 @@ export function RescheduleProposal({ plan }: { plan: StoredPlan }) {
                     </ul>
                 </div>
             )}
-            {error && <p role="alert" className="text-sm font-semibold text-bad">{error}</p>}
+            {error && <p role="alert" className="text-sm font-bold text-bad">{error}</p>}
             <div className="flex flex-wrap gap-2">
                 {proposal.moves.length > 0 && (
                     <Button look="primary" disabled={busy} onClick={() => void apply()}>
@@ -123,25 +132,31 @@ export function WeeklyReview({ plans, weekStart }: { plans: readonly StoredPlan[
         }
     };
     const hours = (m: number) => `${Math.floor(m / 60)} h ${m % 60} min`;
+    // The week as one bar, each part with its own word below, never colour alone.
+    const parts: [string, number, string][] = [
+        ["Marked completed", review.completed, "var(--ok)"],
+        ["Partly done", review.partial, "var(--h1)"],
+        ["Skipped", review.skipped, "var(--control)"],
+        ["Ended, not marked", review.unmarked, "var(--bad)"],
+    ];
     return (
-        <section aria-labelledby="review-title" className="flex flex-col gap-3 rounded-m border border-line bg-raised p-4" data-testid="weekly-review">
-            <h2 id="review-title" className="text-lg font-semibold">This week, as recorded</h2>
-            <dl className="grid grid-cols-2 gap-2 text-center sm:grid-cols-5">
-                {[
-                    ["Planned", review.planned],
-                    ["Marked completed", review.completed],
-                    ["Partly done", review.partial],
-                    ["Skipped", review.skipped],
-                    ["Ended, not marked", review.unmarked],
-                ].map(([label, value]) => (
-                    <div key={label} className="rounded-m bg-raised p-3">
-                        <dd className="font-time text-2xl font-bold tabular-nums">{value}</dd>
-                        <dt className="text-xs text-muted">{label}</dt>
+        <section aria-labelledby="review-title" className="panel-sunk flex flex-col gap-4" data-testid="weekly-review">
+            <h2 id="review-title" className="text-2xl">This week, as recorded</h2>
+            <div className="flex h-3 overflow-hidden rounded-full bg-surface" aria-hidden="true">
+                {parts.map(([label, n, color]) => (
+                    <span key={label} style={{ width: `${(n / review.planned) * 100}%`, background: color }} />
+                ))}
+            </div>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-5">
+                {[["Planned", review.planned] as [string, number], ...parts.map(([label, n]) => [label, n] as [string, number])].map(([label, value]) => (
+                    <div key={label} className="flex flex-col-reverse">
+                        <dt className="text-[13px] text-muted">{label}</dt>
+                        <dd className="num text-3xl font-extrabold leading-none">{value}</dd>
                     </div>
                 ))}
             </dl>
             <p className="text-sm">
-                Study time in sessions marked completed: <span className="font-semibold">{hours(review.confirmedMinutes)}</span>. Sessions that ended without a mark are not counted, because nothing says whether they happened. {review.upcoming} still to come.
+                Study time in sessions marked completed: <span className="font-bold">{hours(review.confirmedMinutes)}</span>. Sessions that ended without a mark are not counted, because nothing says whether they happened. {review.upcoming} still to come.
             </p>
             {review.perPlan.length > 0 && (
                 <ul className="text-sm">
@@ -153,7 +168,7 @@ export function WeeklyReview({ plans, weekStart }: { plans: readonly StoredPlan[
                 </ul>
             )}
             {suggestions.map((s) => (
-                <div key={s.id} className="flex flex-col gap-1 rounded-m bg-raised p-3 text-sm" role="note">
+                <div key={s.id} className="flex flex-col gap-2 rounded-2xl bg-surface p-4 text-sm" role="note">
                     <p className="text-[13px] text-muted">Based on: {s.evidence}.</p>
                     <p>{s.text}</p>
                     {open === s.id && s.action === "limits" && (
@@ -171,7 +186,7 @@ export function WeeklyReview({ plans, weekStart }: { plans: readonly StoredPlan[
                                     setCapacity(next);
                                     writeCapacity(window.localStorage, next);
                                 }}
-                                className="min-h-11 w-24 rounded-m border border-control bg-raised px-2"
+                                className="input !w-24"
                             />
                         </label>
                     )}

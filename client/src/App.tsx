@@ -19,7 +19,11 @@ import { createPlanStore } from "./state/planStore.ts";
 import { openIndexedDbStore } from "./storage/idb.ts";
 import { migrateFromLegacy } from "./storage/legacy.ts";
 import { createRepository } from "./storage/repository.ts";
-import { buttonClass, Empty, Link } from "./ui/primitives.tsx";
+import { CommandPalette } from "./ui/CommandPalette.tsx";
+import { Icon } from "./ui/Icon.tsx";
+import type { IconName } from "./ui/Icon.tsx";
+import { SessionSheetProvider, ToastProvider } from "./ui/overlays.tsx";
+import { buttonClass, Empty, Link, Notice, RailSkeleton } from "./ui/primitives.tsx";
 
 const api = createApiClient();
 
@@ -43,40 +47,26 @@ async function boot(): Promise<Boot> {
     };
 }
 
-const ICON_PATHS: Record<string, string> = {
-    today: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 14l2.5 2.5L16 12",
-    week: "M4 5h16v15H4zM4 10h16M9 10v10M14.5 10v10",
-    newPlan: "M12 5v14M5 12h14",
-    plans: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
-    me: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
-};
-
-function NavIcon({ name }: { name: string }) {
-    return (
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[22px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d={ICON_PATHS[name]} />
-        </svg>
-    );
-}
-
 function Wordmark() {
     return (
-        <span className="flex items-center gap-2.5">
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-7 text-accent" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                <rect x="2.5" y="2.5" width="19" height="19" rx="4" />
-                <path d="M12 7v5l3.5 2" />
+        <a href={hrefFor({ name: "today" })} onClick={handleLinkClick} className="flex items-center gap-2.5 rounded-full py-1 pr-2" aria-label="Orari, Today">
+            <svg aria-hidden="true" viewBox="0 0 32 32" className="size-8" fill="none">
+                <rect width="32" height="32" rx="10" fill="var(--primary)" />
+                <path d="M11 7v18" stroke="var(--on-primary)" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
+                <rect x="15" y="7" width="10" height="8" rx="3" fill="var(--now)" />
+                <rect x="15" y="18" width="7" height="7" rx="3" fill="var(--on-primary)" />
             </svg>
-            <span className="font-display text-xl font-bold tracking-tight">Orari</span>
-        </span>
+            <span className="font-display text-xl font-extrabold tracking-tight">Orari</span>
+        </a>
     );
 }
 
-const NAV: { route: Exclude<Route, { name: "notFound" }>; label: string; match: Route["name"][] }[] = [
-    { route: { name: "today" }, label: "Today", match: ["today", "session"] },
-    { route: { name: "week" }, label: "Week", match: ["week"] },
-    { route: { name: "newPlan" }, label: "New plan", match: ["newPlan"] },
-    { route: { name: "plans" }, label: "Plans", match: ["plans", "plan"] },
-    { route: { name: "me" }, label: "Settings", match: ["me"] },
+const NAV: { route: Exclude<Route, { name: "notFound" }>; label: string; icon: IconName; match: Route["name"][] }[] = [
+    { route: { name: "today" }, label: "Today", icon: "today", match: ["today", "session"] },
+    { route: { name: "week" }, label: "Week", icon: "week", match: ["week"] },
+    { route: { name: "newPlan" }, label: "New plan", icon: "plus", match: ["newPlan"] },
+    { route: { name: "plans" }, label: "Plans", icon: "plans", match: ["plans", "plan"] },
+    { route: { name: "me" }, label: "Settings", icon: "me", match: ["me"] },
 ];
 
 const TITLES: Record<Route["name"], string> = {
@@ -85,15 +75,15 @@ const TITLES: Record<Route["name"], string> = {
     notFound: "This page does not exist",
 };
 
+/** How wide each screen may be: the day and the week use the room, reading and forms stay in a column. */
+const WIDTH: Partial<Record<Route["name"], string>> = { today: "max-w-5xl", week: "max-w-7xl", plans: "max-w-3xl", plan: "max-w-3xl", session: "max-w-2xl", newPlan: "max-w-2xl", me: "max-w-2xl" };
+
 function Screen({ route }: { route: Route }) {
     const state = useStoreState();
-    if (state.status === "loading") return <p role="status" className="py-8 text-muted">Loading…</p>;
-    if (state.status === "failed") return <p role="alert" className="py-8 font-semibold text-bad">Your plans could not be opened on this device: {state.reason}</p>;
-
-    // Reading screens stay in a comfortable column; the week uses the whole width.
-    const wide = route.name === "today" || route.name === "week";
+    if (state.status === "loading") return <RailSkeleton />;
+    if (state.status === "failed") return <Notice look="bad" role="alert" title={`Your plans could not be opened on this device: ${state.reason}`} />;
     return (
-        <div className={`flex w-full flex-col gap-6 ${wide ? "max-w-6xl" : "max-w-3xl"}`}>
+        <div className={`mx-auto flex w-full flex-col gap-6 ${WIDTH[route.name] ?? "max-w-4xl"}`}>
             <ScreenFor route={route} />
         </div>
     );
@@ -131,7 +121,7 @@ function ScreenFor({ route }: { route: Route }) {
                     <p className="text-muted">
                         The address <code>{route.path}</code> does not lead anywhere.
                     </p>
-                    <Link to={{ name: "today" }} className={buttonClass("secondary", "self-start")}>
+                    <Link to={{ name: "today" }} className={buttonClass("primary")}>
                         Back to Today
                     </Link>
                 </Empty>
@@ -143,6 +133,7 @@ export function App() {
     const route = useRoute();
     const [booted, setBooted] = useState<Boot>({ state: "starting" });
     const [appearance, setAppearanceState] = useState<Appearance>(() => readCachedAppearance(window.localStorage));
+    const [palette, setPalette] = useState(false);
     const mainRef = useRef<HTMLElement>(null);
     const first = useRef(true);
 
@@ -189,48 +180,63 @@ export function App() {
         mainRef.current?.focus();
     }, [route]);
 
+    // Ctrl+K (or Cmd+K) opens search anywhere; "/" opens it when no field has focus.
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName));
+            if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                setPalette(true);
+            } else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                setPalette(true);
+            }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, []);
+
+    // Close search after any screen change.
+    useEffect(() => setPalette(false), [route]);
+
     return (
-        <div className="min-h-dvh pb-20 md:grid md:grid-cols-[13.5rem_minmax(0,1fr)] md:pb-0 lg:grid-cols-[16rem_minmax(0,1fr)]">
-            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-30 focus:rounded-m focus:bg-raised focus:p-3">
+        <div className="min-h-dvh">
+            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">
                 Skip to content
             </a>
-            <header className="sticky top-0 z-10 flex h-14 items-center border-b border-line bg-surface px-4 md:hidden">
+            <header className="sticky top-0 z-20 bg-page">
+                <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 md:grid md:grid-cols-[1fr_auto_1fr] md:px-8">
                 <Wordmark />
-            </header>
-
-            <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:sticky md:inset-auto md:top-0 md:flex md:h-dvh md:flex-col md:gap-1 md:border-r md:border-t-0 md:px-3 md:py-5">
-                <div className="mb-6 hidden px-3 md:block">
-                    <Wordmark />
-                </div>
-                {NAV.map(({ route: target, label, match }) => {
-                    const current = match.includes(route.name);
-                    return (
-                        <a
-                            key={target.name}
-                            href={hrefFor(target)}
-                            onClick={handleLinkClick}
-                            aria-current={current ? "page" : undefined}
-                            className="relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold text-muted hover:text-ink aria-[current=page]:text-accent md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-m md:px-3 md:text-[15px] md:hover:bg-sunk md:aria-[current=page]:bg-accent-wash"
-                        >
-                            <span aria-hidden="true" className="absolute inset-x-5 top-0 h-[3px] rounded-b-sm md:hidden" style={current ? { background: "var(--accent)" } : undefined} />
-                            <NavIcon name={target.name} />
+                <nav aria-label="Main" className="dock">
+                    {NAV.map(({ route: target, label, icon, match }) => (
+                        <a key={target.name} href={hrefFor(target)} onClick={handleLinkClick} aria-current={match.includes(route.name) ? "page" : undefined} {...(target.name === "newPlan" ? { "data-new": "" } : {})}>
+                            <Icon name={icon} size={22} />
                             {label}
                         </a>
-                    );
-                })}
-            </nav>
+                    ))}
+                </nav>
+                <div className="flex justify-end">
+                    <button type="button" className="btn btn-icon lg:w-auto lg:gap-3 lg:px-4" aria-haspopup="dialog" aria-label="Search" onClick={() => setPalette(true)}>
+                        <Icon name="search" size={20} />
+                        <span className="hidden text-sm font-semibold lg:inline">Search</span>
+                        <kbd className="hidden whitespace-nowrap rounded-md bg-surface px-1.5 py-0.5 text-xs font-bold text-muted lg:inline">Ctrl K</kbd>
+                    </button>
+                </div>
+                </div>
+            </header>
 
-            <main id="main" ref={mainRef} tabIndex={-1} className="flex min-w-0 flex-col gap-6 px-4 py-6 outline-none md:px-8 md:py-8 lg:px-12">
-                {booted.state === "starting" && <p role="status" className="py-8 text-muted">Loading…</p>}
-                {booted.state === "failed" && (
-                    <p role="alert" className="py-8 font-semibold text-bad">
-                        Storage on this device could not be opened: {booted.reason}
-                    </p>
-                )}
+            <main id="main" ref={mainRef} tabIndex={-1} className="flex min-w-0 flex-col gap-6 px-4 pb-36 pt-3 outline-none md:px-8 md:pb-20">
+                {booted.state === "starting" && <RailSkeleton />}
+                {booted.state === "failed" && <Notice look="bad" role="alert" title={`Storage on this device could not be opened: ${booted.reason}`} />}
                 {services && booted.state === "ready" && (
                     <ServicesContext.Provider value={services}>
-                        <ReminderSync />
-                        <Screen route={route} />
+                        <ToastProvider>
+                            <SessionSheetProvider>
+                                <ReminderSync />
+                                <Screen route={route} />
+                                <CommandPalette open={palette} onClose={() => setPalette(false)} />
+                            </SessionSheetProvider>
+                        </ToastProvider>
                     </ServicesContext.Provider>
                 )}
             </main>
