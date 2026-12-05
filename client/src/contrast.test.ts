@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-/* WCAG 2.x contrast of the colour tokens in styles.css, in light (daylight) and dark (midnight). */
+/* WCAG 2.x contrast of the colour tokens in styles.css, in light (paper) and dark (midnight). */
 
 const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
 
@@ -39,7 +39,7 @@ const PAIRS: Array<[string, string]> = [
     ["text", "page"], ["text", "surface"], ["text", "sunk"],
     ["muted", "page"], ["muted", "surface"], ["muted", "sunk"],
     ["now", "page"], ["now", "surface"], ["now", "now-wash"], ["text", "now-wash"],
-    ["on-primary", "primary"],
+    ["on-primary", "primary"], ["primary", "surface"], ["primary", "page"], ["now", "sunk"], ["bad", "sunk"], ["ok", "surface"],
     ["ok", "ok-wash"], ["warn", "warn-wash"], ["bad", "bad-wash"], ["ok", "surface"], ["bad", "surface"], ["bad", "page"],
     ["text", "ok-wash"], ["text", "warn-wash"], ["text", "bad-wash"],
     ...HUES.flatMap((h) => [["text", `${h}-wash`], ["muted", `${h}-wash`]] as Array<[string, string]>),

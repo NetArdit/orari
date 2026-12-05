@@ -14,7 +14,7 @@ function Group({ id, icon, title, summary, open, children }: { id: string; icon:
         <details id={`settings-${id}`} className="fold panel" open={open} data-testid={`settings-group-${id}`}>
             <summary>
                 <span className="flex min-w-0 items-center gap-4">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sunk">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-blk bg-sunk">
                         <Icon name={icon} />
                     </span>
                     <span className="min-w-0">
@@ -53,10 +53,10 @@ export function SettingsScreen() {
                     <p className="text-sm text-muted">Choose light or dark. The choice is kept on this device.</p>
                     <div className="grid grid-cols-2 gap-3" aria-hidden="true">
                         {(["light", "dark"] as const).map((mode) => (
-                            <div key={mode} data-theme={mode} className={`flex flex-col gap-2 rounded-2xl p-3 ${(mode === "dark") === dark ? "ring-[3px] ring-focus" : ""}`} style={{ background: "var(--page)", color: "var(--text)" }}>
-                                <span className="text-xs font-extrabold">{mode === "dark" ? "Midnight" : "Daylight"}</span>
-                                <span className="block h-9 rounded-xl" data-h="0" style={{ background: "var(--sw)", boxShadow: "inset 5px 0 0 var(--sh)" }} />
-                                <span className="block h-6 w-2/3 rounded-xl" data-h="2" style={{ background: "var(--sw)", boxShadow: "inset 5px 0 0 var(--sh)" }} />
+                            <div key={mode} data-theme={mode} className={`flex flex-col gap-2 rounded-blk p-3 ${(mode === "dark") === dark ? "ring-2 ring-focus" : ""}`} style={{ background: "var(--page)", color: "var(--text)" }}>
+                                <span className="text-xs font-semibold">{mode === "dark" ? "Midnight" : "Daylight"}</span>
+                                <span className="block h-9 rounded-md" data-h="0" style={{ background: "var(--sw)", boxShadow: "inset 4px 0 0 var(--sh)" }} />
+                                <span className="block h-6 w-2/3 rounded-md" data-h="2" style={{ background: "var(--sw)", boxShadow: "inset 4px 0 0 var(--sh)" }} />
                                 <span className="block h-1 w-full rounded" style={{ background: "var(--now)" }} />
                             </div>
                         ))}

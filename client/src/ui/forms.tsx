@@ -22,7 +22,7 @@ export function Field({
     const describedBy = [hint ? `${id}-hint` : null, errors?.length ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
     return (
         <div className="flex flex-col gap-1.5">
-            <label htmlFor={id} className="text-sm font-bold">
+            <label htmlFor={id} className="text-sm font-semibold">
                 {label}
             </label>
             {children({ id, "aria-describedby": describedBy, "aria-invalid": Boolean(errors?.length) })}
@@ -32,7 +32,7 @@ export function Field({
                 </p>
             )}
             {errors?.length ? (
-                <p id={`${id}-error`} className="text-[13px] font-bold text-bad">
+                <p id={`${id}-error`} className="text-[13px] font-semibold text-bad">
                     {errors.join(" ")}
                 </p>
             ) : null}

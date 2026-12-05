@@ -100,7 +100,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 <ul id="palette-list" role="listbox" aria-label="Results" className="flex flex-col gap-1">
                     {shown.length === 0 && <li className="px-2 py-3 text-muted">Nothing matches “{query}”.</li>}
                     {shown.map((c, i) => (
-                        <li key={c.id} id={`palette-${c.id}`} role="option" aria-selected={i === active} onMouseMove={() => setActive(i)} onClick={() => run(c)} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl px-3 ${i === active ? "bg-sunk" : ""}`}>
+                        <li key={c.id} id={`palette-${c.id}`} role="option" aria-selected={i === active} onMouseMove={() => setActive(i)} onClick={() => run(c)} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-blk px-3 ${i === active ? "bg-sunk" : ""}`}>
                             <Icon name={c.icon} size={20} />
                             <span className="min-w-0 flex-1 font-semibold">{c.label}</span>
                             <span className="shrink-0 text-[13px] text-muted">{c.hint}</span>

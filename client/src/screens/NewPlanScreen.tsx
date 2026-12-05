@@ -48,10 +48,10 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
 function Steps({ current }: { current: 1 | 2 | 3 }) {
     const steps = ["Describe", "Check", "Create"];
     return (
-        <ol aria-label="Steps" className="flex items-center gap-2 text-[13px] font-bold">
+        <ol aria-label="Steps" className="flex items-center gap-2 text-[13px] font-semibold">
             {steps.map((name, i) => (
                 <li key={name} aria-current={current === i + 1 ? "step" : undefined} className="flex items-center gap-2">
-                    <span className={`num grid size-7 place-items-center rounded-full ${current === i + 1 ? "bg-primary text-on-primary" : current > i + 1 ? "bg-ok-wash text-ok" : "bg-sunk text-muted"}`}>{current > i + 1 ? <Icon name="check" size={14} /> : i + 1}</span>
+                    <span className={`num grid size-7 place-items-center rounded-md ${current === i + 1 ? "bg-primary text-on-primary" : current > i + 1 ? "bg-ok-wash text-ok" : "bg-sunk text-muted"}`}>{current > i + 1 ? <Icon name="check" size={14} /> : i + 1}</span>
                     <span className={current === i + 1 ? "" : "text-muted"}>{name}</span>
                     {i < steps.length - 1 && <span aria-hidden="true" className="mx-1 h-0.5 w-6 rounded bg-line" />}
                 </li>
@@ -117,13 +117,13 @@ export function NewPlanScreen() {
                 <p className="text-lg text-muted">Write it as if you were telling a friend: the subject, until when, and when you are free. Anything you leave out, the AI works out for you and builds the plan right away.</p>
 
                 <Field label="Your description" hint="Don't worry about spelling.">
-                    {(props) => <textarea {...props} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={7} className={`${INPUT} !rounded-[22px] text-lg`} placeholder="e.g. I have my Maths exam on 30 October, chapters 3 to 5. I work from 9 to 5. I don't want to study on Sundays." />}
+                    {(props) => <textarea {...props} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={7} className={`${INPUT} !rounded-ctl text-lg`} placeholder="e.g. I have my Maths exam on 30 October, chapters 3 to 5. I work from 9 to 5. I don't want to study on Sundays." />}
                 </Field>
                 <div className="flex flex-col gap-2">
                     <p className="eyebrow">Or start from an example</p>
                     <div className="seg">
                         {EXAMPLES.map((example) => (
-                            <button key={example} type="button" className="chip !h-auto !min-h-11 !w-full !justify-start !rounded-2xl !py-2.5 text-left" onClick={() => setText(example)}>
+                            <button key={example} type="button" className="chip !h-auto !min-h-11 !w-full !justify-start !rounded-blk !py-2.5 text-left" onClick={() => setText(example)}>
                                 {example}
                             </button>
                         ))}
@@ -245,9 +245,9 @@ export function NewPlanScreen() {
             </section>
 
             <fieldset className="panel flex flex-col gap-4">
-                <legend className="mb-3 text-xl font-extrabold">When you are free</legend>
+                <legend className="mb-3 text-xl font-semibold">When you are free</legend>
                 <p className="text-[13px] text-muted">For each day choose: leave it unset, mark the hours when you study, or mark a rest day. If no day is set, any day can be planned.</p>
-                {errorsAt(fieldErrors, "weeklyAvailability").length > 0 && at("weeklyAvailability").map((m) => <p key={m} className="text-[13px] font-bold text-bad">{m}</p>)}
+                {errorsAt(fieldErrors, "weeklyAvailability").length > 0 && at("weeklyAvailability").map((m) => <p key={m} className="text-[13px] font-semibold text-bad">{m}</p>)}
                 <div className="ribbon" role="group" aria-label="Pick a day">
                     {WEEKDAYS.map((day) => {
                         const mode = form.days[day].mode;
@@ -260,8 +260,8 @@ export function NewPlanScreen() {
                         );
                     })}
                 </div>
-                <div className="flex flex-col gap-3 rounded-2xl bg-sunk p-4">
-                    <p className="font-extrabold">{WEEKDAY_NAMES[activeDay]}</p>
+                <div className="flex flex-col gap-3 rounded-blk bg-sunk p-4">
+                    <p className="font-semibold">{WEEKDAY_NAMES[activeDay]}</p>
                     <div role="radiogroup" aria-label={`${WEEKDAY_NAMES[activeDay]}: what happens`} className="seg">
                         {([["unset", "Not set"], ["free", "Study"], ["off", "Rest"]] as const).map(([mode, label]) => (
                             <button
@@ -289,7 +289,7 @@ export function NewPlanScreen() {
                                         <Button look="quiet" aria-label={`Remove time ${i + 1} of ${WEEKDAY_NAMES[activeDay]}`} onClick={() => update((d) => void d.days[activeDay].windows.splice(i, 1))}>
                                             Remove
                                         </Button>
-                                        {errs.length > 0 && <span className="text-[13px] font-bold text-bad">{errs.join(" ")}</span>}
+                                        {errs.length > 0 && <span className="text-[13px] font-semibold text-bad">{errs.join(" ")}</span>}
                                     </div>
                                 );
                             })}
@@ -304,12 +304,12 @@ export function NewPlanScreen() {
             </fieldset>
 
             <fieldset className="panel flex flex-col gap-4">
-                <legend className="mb-3 text-xl font-extrabold">When you are busy</legend>
+                <legend className="mb-3 text-xl font-semibold">When you are busy</legend>
                 <p className="text-[13px] text-muted">Work, school, sleep, commuting. Sessions are never placed over them. Sleep from 23:00 to 07:00 is assumed unless you add your own.</p>
                 {form.commitments.map((c: CommitmentDraft, i) => {
                     const errs = errorsAt(fieldErrors, `commitments.${i}`);
                     return (
-                        <div key={i} className="flex flex-col gap-3 rounded-2xl bg-sunk p-4">
+                        <div key={i} className="flex flex-col gap-3 rounded-blk bg-sunk p-4">
                             <div className="grid gap-3 sm:grid-cols-2">
                                 <Field label="Name" errors={errorsAt(fieldErrors, `commitments.${i}.label`)}>
                                     {(props) => <input {...props} type="text" value={c.label} maxLength={60} onChange={(e) => update((d) => void (d.commitments[i]!.label = e.target.value))} className={INPUT} />}
@@ -338,7 +338,7 @@ export function NewPlanScreen() {
                                 ))}
                                 <span className="self-center text-[13px] text-muted">{c.days.length === 0 ? "every day" : ""}</span>
                             </div>
-                            {errs.length > 0 && <p className="text-[13px] font-bold text-bad">{errs.join(" ")}</p>}
+                            {errs.length > 0 && <p className="text-[13px] font-semibold text-bad">{errs.join(" ")}</p>}
                             <Button look="danger" className="self-start" onClick={() => update((d) => void d.commitments.splice(i, 1))}>
                                 Remove
                             </Button>
@@ -353,14 +353,14 @@ export function NewPlanScreen() {
             </fieldset>
 
             <fieldset className="panel flex flex-col gap-4">
-                <legend className="mb-3 text-xl font-extrabold">Days without study</legend>
+                <legend className="mb-3 text-xl font-semibold">Days without study</legend>
                 <p className="text-[13px] text-muted">Another exam, a trip, a holiday.</p>
                 {form.unavailableDates.length > 0 && (
                     <div className="seg">
                         {form.unavailableDates.map((date, i) => (
-                            <span key={date} className="inline-flex items-center gap-1 rounded-full bg-sunk py-1 pl-4 pr-1 text-sm">
+                            <span key={date} className="inline-flex items-center gap-1 rounded-md bg-sunk py-1 pl-4 pr-1 text-sm">
                                 <span className="num">{date}</span>
-                                <button type="button" aria-label={`Remove ${date}`} onClick={() => update((d) => void d.unavailableDates.splice(i, 1))} className="grid size-11 place-items-center rounded-full hover:bg-line">
+                                <button type="button" aria-label={`Remove ${date}`} onClick={() => update((d) => void d.unavailableDates.splice(i, 1))} className="grid size-11 place-items-center rounded-md hover:bg-line">
                                     <Icon name="x" size={16} />
                                 </button>
                             </span>
@@ -376,16 +376,16 @@ export function NewPlanScreen() {
             </fieldset>
 
             <fieldset className="panel flex flex-col gap-4">
-                <legend className="mb-3 text-xl font-extrabold">Energy</legend>
+                <legend className="mb-3 text-xl font-semibold">Energy</legend>
                 {(["morning", "afternoon", "evening"] as const).map((part) => (
                     <div key={part} className="flex flex-col gap-1.5">
-                        <p className="text-sm font-bold">{{ morning: "In the morning", afternoon: "In the afternoon", evening: "In the evening" }[part]}</p>
+                        <p className="text-sm font-semibold">{{ morning: "In the morning", afternoon: "In the afternoon", evening: "In the evening" }[part]}</p>
                         <Choice label={{ morning: "In the morning", afternoon: "In the afternoon", evening: "In the evening" }[part]} value={form.energy[part] ?? ""} options={ENERGY} onChange={(v) => update((d) => void (d.energy[part] = v === "" ? null : v))} />
                     </div>
                 ))}
             </fieldset>
 
-            <div className="panel sticky bottom-28 z-10 shadow-[0_10px_30px_rgba(10,12,25,0.18)] md:bottom-4">
+            <div className="panel sticky bottom-28 z-10 shadow-[0_6px_20px_rgba(30,30,25,0.14)] md:bottom-4">
                 {creating ? (
                     <div role="status" className="flex flex-col gap-2">
                         <p className="text-muted">Building your schedule… this usually takes under a minute.</p>

@@ -25,7 +25,7 @@ export function PlansScreen() {
     return (
         <>
             <header className="flex flex-wrap items-end justify-between gap-4">
-                <h1 className="text-[34px] sm:text-5xl">Plans</h1>
+                <h1 className="text-[28px] sm:text-4xl">Plans</h1>
                 <Link to={{ name: "newPlan" }} className={buttonClass("primary")}>
                     <Icon name="plus" size={18} />
                     New plan
@@ -49,9 +49,9 @@ export function PlansScreen() {
                         const ended = plan.endDate < clock.today;
                         return (
                             <li key={plan.id} data-h={hueOf(state.plans, plan.id)}>
-                                <Link to={{ name: "plan", planId: plan.id }} className="flex flex-col gap-4 rounded-[28px] p-5 transition-transform hover:-translate-y-0.5 sm:p-6" style={{ background: "var(--sw)" }}>
+                                <Link to={{ name: "plan", planId: plan.id }} className="card-h flex flex-col gap-4 rounded-blk p-5 transition-colors hover:bg-surface sm:p-6">
                                     <span className="flex flex-wrap items-start justify-between gap-2">
-                                        <span className="text-2xl font-extrabold leading-tight tracking-tight">{plan.subject}</span>
+                                        <span className="text-xl font-semibold leading-tight">{plan.subject}</span>
                                         {plan.state === "draft" ? <span className="tag" data-look="warn">Draft</span> : ended ? <span className="tag">Finished</span> : null}
                                     </span>
                                     <PlanStrip plan={plan} clock={clock} />
@@ -134,20 +134,20 @@ export function PlanScreen({ planId }: { planId: string }) {
                 Plans
             </Link>
 
-            <section data-h={hue} className="flex flex-col gap-5 rounded-[28px] p-5 sm:p-7" style={{ background: "var(--sw)" }}>
+            <section data-h={hue} className="card-h flex flex-col gap-5 rounded-blk p-5 sm:p-7">
                 <header className="flex flex-col gap-1.5">
                     <p className="eyebrow">
                         {shortDate(plan.startDate)} – {shortDate(plan.endDate)}
                     </p>
-                    <h1 className="text-4xl sm:text-5xl">{plan.subject}</h1>
+                    <h1 className="text-3xl sm:text-4xl">{plan.subject}</h1>
                 </header>
                 <PlanStrip plan={plan} clock={clock} tall />
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <p className="text-muted">
                         {progress.done + progress.partial} of {progress.total} sessions done · {percent}%
                     </p>
-                    <div role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-surface">
-                        <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+                    <div role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="h-2 w-full max-w-xs overflow-hidden rounded-sm bg-surface">
+                        <div className="h-full rounded-sm bg-primary" style={{ width: `${percent}%` }} />
                     </div>
                 </div>
             </section>
@@ -191,7 +191,7 @@ export function PlanScreen({ planId }: { planId: string }) {
 
             <Sheet open={calendarOpen} onClose={() => setCalendarOpen(false)} title="Calendar file">
                 <div className="flex flex-col gap-4">
-                    <label className="flex flex-col gap-1.5 text-sm font-bold">
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold">
                         Calendar reminder
                         <select
                             value={reminder === null ? "" : String(reminder)}
@@ -221,7 +221,7 @@ export function PlanScreen({ planId }: { planId: string }) {
                     </Button>
                     <div className="flex flex-col gap-1 text-[13px] text-muted" data-testid="export-status">
                         <p>
-                            <span className="font-bold text-ink">Calendar file:</span>{" "}
+                            <span className="font-semibold text-ink">Calendar file:</span>{" "}
                             {exportStatus === null && "not created yet."}
                             {exportStatus === "failed" && "the file could not be created. Try again."}
                             {exportStatus !== null && exportStatus !== "failed" && exportStatus.signature === signatureOf(plan) && `created on ${exportStatus.at.slice(0, 10)}. A file is only created here; Orari cannot tell whether you added it to your calendar.`}
@@ -292,7 +292,7 @@ export function PlanScreen({ planId }: { planId: string }) {
                     <section key={date} aria-label={dayLabel(date)} className="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[5rem_minmax(0,1fr)]">
                         <h2 className={`flex flex-col items-center pt-2 ${date === clock.today ? "text-now" : ""}`}>
                             <span className="eyebrow !text-inherit">{weekdayShort(date)}</span>
-                            <span className="num text-3xl">{date.slice(8).replace(/^0/, "")}</span>
+                            <span className="num text-2xl">{date.slice(8).replace(/^0/, "")}</span>
                             <span className="text-xs font-semibold text-muted">{shortDate(date).split(" ")[1]?.slice(0, 3)}</span>
                         </h2>
                         <div data-h={hue}>
@@ -333,14 +333,14 @@ export function SessionScreen({ planId, sessionId }: { planId: string; sessionId
                 <Icon name="left" size={18} />
                 {plan.subject}
             </Link>
-            <header data-h={hue} className="flex flex-col gap-4 rounded-[28px] p-5 sm:p-7" style={{ background: "var(--sw)" }}>
+            <header data-h={hue} className="card-h flex flex-col gap-4 rounded-blk p-5 sm:p-7">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <KindLabel kind={session.type} />
                     <StatePill state={sessionState_} />
                 </div>
-                <h1 className="text-2xl sm:text-4xl">{session.title}</h1>
+                <h1 className="text-2xl sm:text-3xl">{session.title}</h1>
                 <p className="flex flex-wrap items-baseline gap-x-3">
-                    <TimeRange session={session} className="text-4xl font-extrabold tracking-tight" />
+                    <TimeRange session={session} className="text-3xl font-semibold" />
                     <span className="text-muted">
                         {dayLabel(session.date)} · {minutesLabel(durationMinutes(session))}
                     </span>
@@ -358,8 +358,8 @@ export function SessionScreen({ planId, sessionId }: { planId: string; sessionId
                     <h2 className="eyebrow">What to do in this session</h2>
                     <ol className="flex flex-col gap-2">
                         {session.tasks.map((task, i) => (
-                            <li key={task} className="flex items-start gap-3 rounded-2xl bg-surface px-4 py-3.5">
-                                <span aria-hidden="true" className="num grid size-7 shrink-0 place-items-center rounded-full bg-sunk text-sm font-extrabold">
+                            <li key={task} className="flex items-start gap-3 rounded-blk bg-surface px-4 py-3.5">
+                                <span aria-hidden="true" className="num grid size-7 shrink-0 place-items-center rounded-md bg-sunk text-sm font-semibold">
                                     {i + 1}
                                 </span>
                                 <span className="pt-0.5">{task}</span>
@@ -374,7 +374,7 @@ export function SessionScreen({ planId, sessionId }: { planId: string; sessionId
                 </p>
             )}
 
-            <section className="panel sticky bottom-28 z-10 flex flex-col gap-3 shadow-[0_10px_30px_rgba(10,12,25,0.18)] md:bottom-4">
+            <section className="panel sticky bottom-28 z-10 flex flex-col gap-3 shadow-[0_6px_20px_rgba(30,30,25,0.14)] md:bottom-4">
                 <h2 className="text-xl">How did it go?</h2>
                 <Marks status={session.status} onMark={(status) => mark(plan.id, session.id, status)} label={`How it went: ${session.title}`} />
             </section>
@@ -415,15 +415,15 @@ function DraftPanel({ plan }: { plan: StoredPlan }) {
     };
 
     return (
-        <section aria-label="Draft" className="flex flex-col gap-4 rounded-[28px] bg-warn-wash p-5 sm:p-6" data-testid="draft">
+        <section aria-label="Draft" className="flex flex-col gap-4 rounded-blk bg-warn-wash p-5 sm:p-6" data-testid="draft">
             <h2 className="flex items-center gap-2 text-2xl">
                 <Icon name="edit" size={22} />
                 Draft: review before it goes on your schedule
             </h2>
             <p className="text-sm">This plan was made by the AI. It is not on your Today or Week screens and not in any calendar file until you publish it. Nothing here expires.</p>
             {violations.length > 0 && (
-                <div role="alert" className="flex flex-col gap-1 rounded-2xl bg-bad-wash p-4">
-                    <p className="text-sm font-bold text-bad">This plan cannot be published as it is:</p>
+                <div role="alert" className="flex flex-col gap-1 rounded-blk bg-bad-wash p-4">
+                    <p className="text-sm font-semibold text-bad">This plan cannot be published as it is:</p>
                     <ul className="ml-5 list-disc text-sm">
                         {violations.slice(0, 8).map((v, i) => (
                             <li key={i}>{v.message}</li>
@@ -433,8 +433,8 @@ function DraftPanel({ plan }: { plan: StoredPlan }) {
                 </div>
             )}
             {warnings.length > 0 && (
-                <div className="flex flex-col gap-1 rounded-2xl bg-surface p-4">
-                    <p className="text-sm font-bold">Worth a look (does not block publishing):</p>
+                <div className="flex flex-col gap-1 rounded-blk bg-surface p-4">
+                    <p className="text-sm font-semibold">Worth a look (does not block publishing):</p>
                     <ul className="ml-5 list-disc text-sm">
                         {warnings.slice(0, 5).map((v, i) => (
                             <li key={i}>{v.message}</li>
@@ -443,7 +443,7 @@ function DraftPanel({ plan }: { plan: StoredPlan }) {
                 </div>
             )}
             <fieldset className="flex flex-wrap items-end gap-3 text-sm">
-                <legend className="mb-2 font-bold">Study limits (suggested defaults: 2 h a day, 10 h a week)</legend>
+                <legend className="mb-2 font-semibold">Study limits (suggested defaults: 2 h a day, 10 h a week)</legend>
                 <label className="flex flex-col gap-1">
                     Per day, hours
                     <input type="number" min={0.25} step={0.25} value={capacity.dailyMinutes / 60} onChange={(e) => setLimit("dailyMinutes", Number(e.target.value))} className="input !w-28" />
@@ -458,8 +458,8 @@ function DraftPanel({ plan }: { plan: StoredPlan }) {
                     This plan fits if you allow up to {Math.ceil((needed.dailyMinutes / 60) * 4) / 4} h a day and {Math.ceil((needed.weeklyMinutes / 60) * 2) / 2} h a week, or if you create it again with a later end date.
                 </p>
             )}
-            <details className="fold rounded-2xl bg-surface px-4 text-sm">
-                <summary className="font-bold">
+            <details className="fold rounded-blk bg-surface px-4 text-sm">
+                <summary className="font-semibold">
                     Edit a session ({plan.sessions.length})
                     <Icon name="down" className="chev" />
                 </summary>
@@ -472,7 +472,7 @@ function DraftPanel({ plan }: { plan: StoredPlan }) {
             <p role="status" className="text-[13px] text-muted" data-testid="save-status">
                 {editStatus === "saving" ? "Saving…" : editStatus === "saved" ? "All changes saved on this device." : editStatus === "error" ? "The last change was not saved. Try again." : "Your changes are saved on this device as you make them."}
             </p>
-            {saveError && <p role="alert" className="text-sm font-bold text-bad">{saveError}</p>}
+            {saveError && <p role="alert" className="text-sm font-semibold text-bad">{saveError}</p>}
             <div className="flex flex-wrap gap-2">
                 <Button look="primary" disabled={busy || violations.length > 0} onClick={() => void doPublish()}>
                     {busy ? "Working…" : "Publish plan"}
@@ -532,19 +532,19 @@ function SessionEdit({ plan, session, onStatus }: { plan: StoredPlan; session: S
     };
     return (
         <li className="grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
-            <label className="flex flex-col gap-1 text-[13px] font-bold">
+            <label className="flex flex-col gap-1 text-[13px] font-semibold">
                 Title
                 <input value={draft.title} maxLength={200} onChange={(e) => change({ title: e.target.value })} className="input font-normal" />
             </label>
-            <label className="flex flex-col gap-1 text-[13px] font-bold">
+            <label className="flex flex-col gap-1 text-[13px] font-semibold">
                 Date
                 <input type="date" value={draft.date} onChange={(e) => change({ date: e.target.value })} className="input font-normal" />
             </label>
-            <label className="flex flex-col gap-1 text-[13px] font-bold">
+            <label className="flex flex-col gap-1 text-[13px] font-semibold">
                 From
                 <input type="time" value={draft.startTime} onChange={(e) => change({ startTime: e.target.value })} className="input font-normal" />
             </label>
-            <label className="flex flex-col gap-1 text-[13px] font-bold">
+            <label className="flex flex-col gap-1 text-[13px] font-semibold">
                 Until
                 <input type="time" value={draft.endTime} onChange={(e) => change({ endTime: e.target.value })} className="input font-normal" />
             </label>

@@ -94,7 +94,7 @@ export function ScreenTitle({ eyebrow, title, children }: { eyebrow?: string; ti
     return (
         <header className="flex flex-col gap-1.5">
             {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-            <h1 className="text-[34px] sm:text-5xl">{title}</h1>
+            <h1 className="text-[28px] sm:text-4xl">{title}</h1>
             {children}
         </header>
     );
@@ -119,7 +119,7 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
     return (
         <section className="flex flex-col items-start gap-4 py-4 sm:py-8">
             <GhostRail />
-            <h2 className="text-3xl">{title}</h2>
+            <h2 className="text-2xl">{title}</h2>
             {children}
         </section>
     );
@@ -162,7 +162,7 @@ export function Sheet({ open, onClose, title, children, kind = "side" }: { open:
                 <div className="flex flex-col gap-5 px-5 pb-8 pt-1 sm:px-7 sm:pt-6">
                     <div className="sheet-grip" aria-hidden="true" />
                     <div className="flex items-start justify-between gap-3">
-                        <h2 className="text-2xl leading-tight">{title}</h2>
+                        <h2 className="text-xl leading-tight">{title}</h2>
                         <button type="button" className="btn btn-icon -mr-1 -mt-1 shrink-0" aria-label="Close" onClick={onClose}>
                             <Icon name="x" />
                         </button>
@@ -179,14 +179,14 @@ export function AccountRecovery({ kind }: { kind: string }) {
     if (kind === "unauthenticated" || kind === "invalid_credentials") {
         return (
             <p className="text-sm">
-                <Link to={{ name: "signIn" }} className="font-bold underline underline-offset-2">Sign in</Link>
+                <Link to={{ name: "signIn" }} className="font-semibold underline underline-offset-2">Sign in</Link>
             </p>
         );
     }
     if (kind === "unverified") {
         return (
             <p className="text-sm">
-                <Link to={{ name: "me" }} className="font-bold underline underline-offset-2">Open settings to confirm your e-mail</Link>
+                <Link to={{ name: "me" }} className="font-semibold underline underline-offset-2">Open settings to confirm your e-mail</Link>
             </p>
         );
     }

@@ -2,6 +2,30 @@
 
 Status: implemented on branch `redesign/studyflow-2026-11` (second attempt; the first, a "printed timetable" restyle with a sidebar, was rejected by the product owner as not a redesign). This file replaces its content.
 
+## Visual language v2.1 (2026-12-02, supersedes the colour, type and shape notes of v2 below)
+Owner feedback on v2: the structure is right, the look is not: colours clash and feel childish; it should feel like school or office. v2.1 changes only the look (tokens in `client/src/styles.css`, class-level looks in `ui/*.tsx` and the screens). Structure, routes, copy, the now line, rail, week grid, sheets and palette are unchanged.
+
+**Feeling.** A good printed academic planner crossed with a calm office tool (Notion/Linear sobriety, Outlook/Teams restraint). Credible, quiet, nothing shouting. The user is a pupil or student checking what to do next, often on a phone.
+
+**Colour (roles, few shades).**
+- Paper: page warm off-white `#f6f4ef`, surfaces white, sunk `#edeae2`, hairline borders `#dedacf` (1 px, decorative), control edges `#7a766b` (3:1 and more on every surface).
+- Ink: text `#1d2026`, muted `#565651`.
+- One accent: deep navy `#1f3a5f` for primary buttons, selected chips, selected day, the active nav item and the progress ring; focus ring `#2c5a9c`.
+- One signal: muted brick `#a14a22` (wash `#f6e8e0`) for the present moment only: the now line, the now tag, today's date and the top edge of today's week column. No saturated red pill, no red-bordered block. Missed sessions use the quiet error red `#a3342e` as a thin outline.
+- Feedback: ok `#2c6644`, warn `#75500f`, bad `#a3342e`, each with a pale wash; never colour alone (icon, word or shape).
+- Subjects: six desaturated hues of one chroma and lightness family: slate blue `#435f86`, sage `#4a7560`, ochre `#85691a`, plum grey `#72597b`, teal grey `#3d7075`, clay rose `#8a5650`. Used as a 4 px bar at the left of a block, a node on the rail, a tick on the strip; washes are almost white (`#edf1f6` and kin), so a list of plans reads as paper, not candy.
+- Dark "Midnight": calm charcoal (page `#15171b`, surface `#1d2025`, sunk `#121418`), the same logic: soft blue primary `#9db9e4`, soft brick now `#e0a07e`, the same six hues lifted to the same lightness on near-black washes. No neon.
+
+**Type.** System stack only (Segoe UI Variable / system-ui), no font files. Headings weight 600 at most, tracking -0.012em; labels sentence-case 13 px weight 500 (no uppercase, no letter-spacing); buttons 600; times weight 600 with tabular numerals. Scale: label 12-13, body 16, h2 20-24, h1 28 (phone) / 36, time figure 36, stat 30.
+
+**Shape and depth.** Radii: controls and buttons 8 px, blocks and panels 10 px, sheets 14 px, tags 4 px, check box 6 px; full circles only for the rail node, the progress ring and the theme switch. Borders 1 px; the dock, sheets and toasts carry the only shadows, soft and warm.
+
+**Navigation.** Same five destinations and place: a white bar with a hairline border (phone: floating at the bottom; 768 px and up: in the header, no fill). Inactive items are muted, the active one has a pale navy tint and a 2 px navy underline, New plan is navy text without a fill. The Orari brand link is 44 px high.
+
+**What was avoided (AI-look indicators).** Saturated gradients, pill buttons, extrabold display type, big pastel cards, multi-hue accents on one screen, shouty uppercase tracking. Checked: no two accent hues compete on one screen (navy accent, brick now, muted subject bars only).
+
+**Verification.** `contrast.test.ts` reads the real tokens of both palettes and keeps its thresholds (4.5:1 text, 3:1 controls, focus, subject hues). Screenshots at 390, 768 and 1440 px, light and dark, in `D:\Promotech\ibp-work\orari-v3`.
+
 ## 1. Inventory (what must keep working)
 
 ### Routes (History API, base `/app`; unchanged, `client/src/router/routes.ts`)
@@ -35,7 +59,7 @@ Principles applied: (a) the day is spatial, not a list of rows; (b) free time is
 ## 3. Concept
 **The rail.** A study day is a vertical rail of time. Each session is a block as tall as it is long, tinted by its subject, with a node on the rail (ring ahead, filled done, red ring missed, red fill now), the start time on the left and the end under it. Gaps of 20 minutes or more are named ("1 h 35 min free"). On today a red "now" line sits where the clock is and the block in progress carries a progress bar. The same block is used on Today, on the selected day of the Week on phones and tablets, and on the plan page.
 
-Signature elements: the rail with its now line; the subject colour (each plan one of six hues, tinting its blocks, its plan panel and its strip); the **plan strip** (a plan as one bar of time, one tick per session: filled done, half partly, ringed missed, outlined ahead, a line for today); the **ink dock** (floating navigation); the **sheet** (session quick view and marks).
+Signature elements: the rail with its now line; the subject colour (each plan one of six hues, tinting its blocks, its plan panel and its strip); the **plan strip** (a plan as one bar of time, one tick per session: filled done, half partly, ringed missed, outlined ahead, a line for today); the **dock** (quiet navigation bar); the **sheet** (session quick view and marks).
 
 App shell (no sidebar):
 - Phone (< 768): header with wordmark and search; floating pill dock at the bottom with Today, Week, New plan (the one coloured item), Plans, Settings, safe-area aware. Detail opens as a bottom sheet.
@@ -44,16 +68,14 @@ App shell (no sidebar):
 
 Navigation model: five destinations in the dock; deeper levels use a back link at the top; overlays (sheets, palette, confirmations) are native `<dialog>` elements with focus trap, Esc and focus return.
 
-### Tokens (source of truth `client/src/styles.css`; contrast enforced by `client/src/contrast.test.ts`, 118 checks)
-- Colour, light "Daylight": page `#eef0f5`, surface `#fff`, sunk `#e3e6ee`, text `#0e1120`, muted `#4a5167`, primary (ink) `#0e1120`, control edge `#6a7189`, now `#bf3019`, focus `#3550d6`, ok/warn/bad with washes, six subject hues each with a wash. Dark "Midnight": page `#0a0c13`, surface `#151926`, text `#edeff7`, primary is light ink, now `#ff8a6b`, lighter hues on dark washes. Primary buttons are ink-filled; the red-orange "now" colour is reserved for the present moment and New plan.
-- Type: system stack only (Segoe UI Variable / system-ui); headings weight 800, tracking -0.025em; tabular numerals for every time. Scale: eyebrow 12 caps, small 13-14, body 16, lead 18, h2 20-30, h1 34 (phone) / 48, time figure 48.
-- Shape: controls 12 px, blocks 18 px, panels and sheets 28 px, chips and buttons fully round. Spacing: Tailwind 4 px scale, 16 px gutter (phone), 32 px (md+). Elevation: tonal surfaces (page, surface, sunk); shadow only on the dock, sheets, toasts, sticky action bars.
+### Tokens (source of truth `client/src/styles.css`; contrast enforced by `client/src/contrast.test.ts`)
+- Colour, type, shape and depth: see "Visual language v2.1" at the top (the v2 colour, type and shape notes were replaced). Spacing: Tailwind 4 px scale, 16 px gutter (phone), 32 px (md+).
 - Targets: 44 px minimum for every control, 46-52 for primary actions.
 - Motion: sheet slide 240 ms, new blocks rise 220 ms, toast 200 ms, skeleton pulse; all disabled by `prefers-reduced-motion`. Native CSS only.
 - Icons: 24 px outline set drawn in `ui/Icon.tsx` (no files). Session kind is a shape plus a word.
 
 ### Components
-Buttons (primary ink pill, secondary tonal with edge, quiet underlined, danger tonal, icon), chips and segmented controls (`aria-pressed`/`aria-checked`, check icon plus colour), inputs (filled surface, 1.5 px control edge, 2 px red when invalid, label above, hint and error by `aria-describedby`), session block, rail, ribbon, week grid, plan strip, banner (icon + title + tint, never colour alone), tags, sheet, toast with Undo, skeleton rail, ghost-rail empty state, disclosure row, stepper, progress ring.
+Buttons (primary navy, secondary white with a 1 px edge, quiet underlined, danger outlined, icon), chips and segmented controls (`aria-pressed`/`aria-checked`, check icon plus colour), inputs (white surface, 1 px control edge, 2 px red when invalid, label above, hint and error by `aria-describedby`), session block, rail, ribbon, week grid, plan strip, banner (icon + title + tint, never colour alone), tags, sheet, toast with Undo, skeleton rail, ghost-rail empty state, disclosure row, stepper, progress ring.
 
 ## 4. Where each route changed (new structure; same URLs and data)
 Shell + nav (dock / centred bar, search palette) · Today (brief column + rail, now line, gaps, quick tick, sheet) · Week (day ribbon + selected-day rail on phone/tablet, time grid on laptop, review as a stacked bar) · New plan (stepper, composer with examples, form as sections with a day picker, sticky action bar) · Plans (colour plan panels with strips) · Plan (hero with strip, actions open sheets, days as date column + blocks) · Session (hero, numbered steps, sticky "How did it go?") · Settings (three disclosure rows with live summaries, theme previews) · Sign in/up/forgot/reset/verify (rail motif frame) · Not found / empty / error / loading states · reminders and replan notices (banners).

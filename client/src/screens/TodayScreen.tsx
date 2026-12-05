@@ -69,10 +69,10 @@ export function TodayScreen() {
                 </div>
 
                 {next && next.session.date !== clock.today && (
-                    <section aria-label="Next session" data-h={hueOf(plans, next.planId)} className="flex flex-col gap-3 rounded-[28px] p-5 max-lg:order-3" style={{ background: "var(--sw)" }}>
+                    <section aria-label="Next session" data-h={hueOf(plans, next.planId)} className="card-h flex flex-col gap-3 rounded-blk p-5 max-lg:order-3">
                         <p className="eyebrow">Up next · {dayLabel(next.session.date)}</p>
                         <p className="flex flex-wrap items-baseline gap-x-3">
-                            <span className="num text-5xl font-extrabold leading-none tracking-tight">{next.session.startTime}</span>
+                            <span className="num text-3xl font-semibold leading-none">{next.session.startTime}</span>
                             <span className="text-sm text-muted">{`until ${next.session.endTime} · ${minutesLabel(durationMinutes(next.session))}`}</span>
                         </p>
                         <p className="text-[13px] text-muted">{next.subject}</p>
@@ -92,7 +92,7 @@ export function TodayScreen() {
                 )}
                 {agenda.length > 0 && (
                     <p className="text-muted max-lg:hidden">
-                        Today: <span className="num font-bold text-ink">{minutesLabel(agenda.reduce((n, i) => n + durationMinutes(i.session), 0))}</span> planned, <span className="num font-bold text-ink">{minutesLabel(agenda.filter((i) => i.state === "done" || i.state === "partial").reduce((n, i) => n + durationMinutes(i.session), 0))}</span> done.
+                        Today: <span className="num font-semibold text-ink">{minutesLabel(agenda.reduce((n, i) => n + durationMinutes(i.session), 0))}</span> planned, <span className="num font-semibold text-ink">{minutesLabel(agenda.filter((i) => i.state === "done" || i.state === "partial").reduce((n, i) => n + durationMinutes(i.session), 0))}</span> done.
                     </p>
                 )}
 
@@ -106,7 +106,7 @@ export function TodayScreen() {
                     ].map(([label, value]) => (
                         <div key={label} className="flex flex-col-reverse">
                             <dt className="eyebrow">{label}</dt>
-                            <dd className="num text-4xl font-extrabold leading-none">{value}</dd>
+                            <dd className="num text-3xl font-semibold leading-none">{value}</dd>
                         </div>
                     ))}
                 </dl>
@@ -177,7 +177,7 @@ export function TodayScreen() {
                     {agenda.length === 0 ? (
                         <div className="flex flex-col items-start gap-3 py-2">
                             <GhostRail />
-                            <p className="text-lg font-bold">You have no sessions planned today.</p>
+                            <p className="text-lg font-semibold">You have no sessions planned today.</p>
                             <Link to={{ name: "week" }} className={buttonClass("secondary")}>
                                 See the week
                             </Link>

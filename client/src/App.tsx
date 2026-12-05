@@ -49,14 +49,14 @@ async function boot(): Promise<Boot> {
 
 function Wordmark() {
     return (
-        <a href={hrefFor({ name: "today" })} onClick={handleLinkClick} className="flex items-center gap-2.5 rounded-full py-1 pr-2" aria-label="Orari, Today">
+        <a href={hrefFor({ name: "today" })} onClick={handleLinkClick} className="flex items-center min-h-11 gap-2.5 rounded-lg py-1 pr-2" aria-label="Orari, Today">
             <svg aria-hidden="true" viewBox="0 0 32 32" className="size-8" fill="none">
                 <rect width="32" height="32" rx="10" fill="var(--primary)" />
                 <path d="M11 7v18" stroke="var(--on-primary)" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
                 <rect x="15" y="7" width="10" height="8" rx="3" fill="var(--now)" />
                 <rect x="15" y="18" width="7" height="7" rx="3" fill="var(--on-primary)" />
             </svg>
-            <span className="font-display text-xl font-extrabold tracking-tight">Orari</span>
+            <span className="font-display text-xl font-semibold">Orari</span>
         </a>
     );
 }
@@ -201,7 +201,7 @@ export function App() {
 
     return (
         <div className="min-h-dvh">
-            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">
+            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">
                 Skip to content
             </a>
             <header className="sticky top-0 z-20 bg-page">
@@ -219,7 +219,7 @@ export function App() {
                     <button type="button" className="btn btn-icon lg:w-auto lg:gap-3 lg:px-4" aria-haspopup="dialog" aria-label="Search" onClick={() => setPalette(true)}>
                         <Icon name="search" size={20} />
                         <span className="hidden text-sm font-semibold lg:inline">Search</span>
-                        <kbd className="hidden whitespace-nowrap rounded-md bg-surface px-1.5 py-0.5 text-xs font-bold text-muted lg:inline">Ctrl K</kbd>
+                        <kbd className="hidden whitespace-nowrap rounded-md bg-surface px-1.5 py-0.5 text-xs font-semibold text-muted lg:inline">Ctrl K</kbd>
                     </button>
                 </div>
                 </div>

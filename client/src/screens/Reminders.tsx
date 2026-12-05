@@ -91,7 +91,7 @@ export function RemindersPanel() {
                     ))}
                 </div>
                 <div className="flex flex-wrap items-end gap-2 text-sm">
-                    <label className="flex flex-col gap-1 font-bold">
+                    <label className="flex flex-col gap-1 font-semibold">
                         Custom, minutes ({LEAD_CUSTOM.min} to {LEAD_CUSTOM.max})
                         <input type="number" min={LEAD_CUSTOM.min} max={LEAD_CUSTOM.max} value={custom} onChange={(e) => setCustom(e.target.value)} className="input !w-32 font-normal" />
                     </label>
@@ -104,7 +104,7 @@ export function RemindersPanel() {
             <div className="flex flex-col gap-3">
                 <h3 className="text-lg">Quiet hours and privacy</h3>
                 <fieldset className="flex flex-wrap items-end gap-3 text-sm">
-                    <legend className="mb-2 font-bold">Quiet hours and limit (suggested defaults: 22:00 to 08:00, 5 a day)</legend>
+                    <legend className="mb-2 font-semibold">Quiet hours and limit (suggested defaults: 22:00 to 08:00, 5 a day)</legend>
                     <label className="flex flex-col gap-1">
                         From
                         <input type="time" value={hhmm(prefs.quietStart)} onChange={(e) => e.target.value && change({ ...prefs, quietStart: toMinutes(e.target.value) })} className="input !w-auto" />
@@ -120,13 +120,13 @@ export function RemindersPanel() {
                     <Button onClick={() => change({ ...DEFAULT_PREFS, leadMinutes: prefs.leadMinutes, showDetails: prefs.showDetails })}>Back to the defaults</Button>
                 </fieldset>
 
-                <label className="flex min-h-11 items-start gap-3 rounded-2xl bg-sunk p-4 text-sm">
+                <label className="flex min-h-11 items-start gap-3 rounded-blk bg-sunk p-4 text-sm">
                     <input type="checkbox" checked={prefs.showDetails} onChange={(e) => change({ ...prefs, showDetails: e.target.checked })} className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]" />
                     <span>Show the subject and time in the notification. Off by default: a lock screen then shows only general text, and the text is stored on the server only as you chose.</span>
                 </label>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-2xl bg-sunk p-4" data-testid="push-state" data-state={support}>
+            <div className="flex flex-col gap-3 rounded-blk bg-sunk p-4" data-testid="push-state" data-state={support}>
                 <h3 className="text-lg">Notifications on this device</h3>
                 {!verified && <p className="text-sm">Sign in with a confirmed e-mail to get notifications. Without them, the list in the app still shows what is due and what was missed.</p>}
                 {verified && support === "loading" && <p className="text-sm text-muted">Checking this device…</p>}
@@ -155,17 +155,17 @@ export function RemindersPanel() {
                 )}
                 {support === "granted" && (
                     <>
-                        <p className="text-sm font-bold">Notifications are on for this device.</p>
+                        <p className="text-sm font-semibold">Notifications are on for this device.</p>
                         <Button className="self-start" disabled={busy} onClick={() => void disable()}>
                             Turn off on this device
                         </Button>
                     </>
                 )}
-                {message && <p role="alert" className="text-sm font-bold text-bad">{message}</p>}
+                {message && <p role="alert" className="text-sm font-semibold text-bad">{message}</p>}
                 <p className="text-[13px] text-muted">
                     Notifications are usually delivered within about half an hour of the time, but never guaranteed: they can be late or missing when the device is off, offline, asleep, in battery saver or restricted by the system. The list in the app is the reliable one.
                 </p>
-                {failed.length > 0 && <p role="status" className="text-sm font-bold">{failed.length} reminder{failed.length === 1 ? "" : "s"} could not be delivered. They are listed on the Today screen when they are due.</p>}
+                {failed.length > 0 && <p role="status" className="text-sm font-semibold">{failed.length} reminder{failed.length === 1 ? "" : "s"} could not be delivered. They are listed on the Today screen when they are due.</p>}
             </div>
         </section>
     );
@@ -199,9 +199,9 @@ export function InAppReminders() {
             </h2>
             <ul className="flex flex-col gap-2">
                 {items.slice(0, 6).map((i) => (
-                    <li key={i.sessionId} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface p-3 text-sm">
+                    <li key={i.sessionId} className="flex flex-wrap items-center justify-between gap-2 rounded-blk bg-surface p-3 text-sm">
                         <span className="min-w-0">
-                            <span className="font-bold">{i.kind === "due" ? "Coming up" : "Not marked"}</span> · {i.subject}: {i.session.title}
+                            <span className="font-semibold">{i.kind === "due" ? "Coming up" : "Not marked"}</span> · {i.subject}: {i.session.title}
                             <span className="num block text-[13px] text-muted">
                                 {shortDate(i.session.date)} {i.session.startTime}–{i.session.endTime}
                                 {i.kind === "missed" ? ". It is not marked as done or skipped." : ""}

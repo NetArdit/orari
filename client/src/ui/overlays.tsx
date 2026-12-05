@@ -108,11 +108,11 @@ function SessionSheet({ reference, onClose }: { reference: Ref | null; onClose: 
             {plan && session && (
                 <div data-h={hue} className="flex flex-col gap-5" data-testid="session-sheet">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <span className="tag" style={{ background: "var(--sw)", color: "var(--text)" }}>{plan.subject}</span>
+                        <span className="tag" style={{ background: "var(--sw)", color: "var(--text)", boxShadow: "inset 0 0 0 1px var(--line)" }}>{plan.subject}</span>
                         <KindLabel kind={session.type} />
                         <StatePill state={sessionState(session, clock)} />
                     </div>
-                    <p className="text-lg font-bold">
+                    <p className="text-lg font-semibold">
                         {dayLabel(session.date)} · <TimeRange session={session} />
                         <span className="ml-2 text-sm font-medium text-muted">{minutesLabel(durationMinutes(session))}</span>
                     </p>
@@ -120,7 +120,7 @@ function SessionSheet({ reference, onClose }: { reference: Ref | null; onClose: 
                     {session.tasks.length > 0 && (
                         <ul className="flex flex-col gap-2">
                             {session.tasks.slice(0, 5).map((task) => (
-                                <li key={task} className="rounded-2xl bg-sunk px-4 py-3 text-[15px]">
+                                <li key={task} className="rounded-blk bg-sunk px-4 py-3 text-[15px]">
                                     {task}
                                 </li>
                             ))}

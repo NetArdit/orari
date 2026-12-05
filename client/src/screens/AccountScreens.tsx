@@ -24,7 +24,7 @@ function AuthShell({ title, children }: { title: string; children: ReactNode }) 
                     <rect x="56" y="80" width="6" height="46" rx="3" fill="var(--h1)" />
                     <circle cx="34" cy="140" r="5" fill="var(--control)" />
                 </svg>
-                <h1 className="text-4xl sm:text-5xl">{title}</h1>
+                <h1 className="text-3xl sm:text-4xl">{title}</h1>
             </div>
             <div className="panel flex flex-col gap-5 !p-6 sm:!p-8">{children}</div>
         </div>
@@ -130,14 +130,14 @@ export function SignInScreen() {
                     <Button type="submit" look="primary" disabled={working || accountsOff(state) || !email || !password}>
                         {working ? "Signing in…" : "Sign in"}
                     </Button>
-                    <Link to={{ name: "forgot" }} className="font-bold underline underline-offset-4">
+                    <Link to={{ name: "forgot" }} className="font-semibold underline underline-offset-4">
                         Forgot your password?
                     </Link>
                 </div>
             </form>
             <p className="text-muted">
                 No account yet?{" "}
-                <Link to={{ name: "signUp" }} className="font-bold underline underline-offset-4">
+                <Link to={{ name: "signUp" }} className="font-semibold underline underline-offset-4">
                     Sign up
                 </Link>
             </p>
@@ -216,7 +216,7 @@ export function SignUpScreen() {
                         />
                         <span>I declare that I am 16 years old or older.</span>
                     </label>
-                    {field === "age" && failure && <p className="text-[13px] font-bold text-bad">{messageOf(failure)}</p>}
+                    {field === "age" && failure && <p className="text-[13px] font-semibold text-bad">{messageOf(failure)}</p>}
                 </div>
                 <p className="text-[13px] text-muted">The text you give the AI for a plan is sent to an outside AI provider. Do not write anything you would not share with others.</p>
                 <Button type="submit" look="primary" className="self-start" disabled={working || accountsOff(state)}>
@@ -225,7 +225,7 @@ export function SignUpScreen() {
             </form>
             <p className="text-muted">
                 Already have an account?{" "}
-                <Link to={{ name: "signIn" }} className="font-bold underline underline-offset-4">
+                <Link to={{ name: "signIn" }} className="font-semibold underline underline-offset-4">
                     Sign in
                 </Link>
             </p>
@@ -268,7 +268,7 @@ export function ForgotScreen() {
                     </Button>
                 </form>
             )}
-            <Link to={{ name: "signIn" }} className="font-bold underline underline-offset-4">
+            <Link to={{ name: "signIn" }} className="font-semibold underline underline-offset-4">
                 Back to sign in
             </Link>
         </AuthShell>
@@ -338,7 +338,7 @@ export function ResetScreen() {
                 {failure && field === null && (
                     <Notice look="bad" role="alert" title={messageOf(failure)}>
                         {failure.code === "TOKEN_INVALID" && (
-                            <Link to={{ name: "forgot" }} className="font-bold underline">
+                            <Link to={{ name: "forgot" }} className="font-semibold underline">
                                 Ask for a new link
                             </Link>
                         )}
@@ -416,7 +416,7 @@ type Outcome = { kind: "ok" | "bad"; text: string } | null;
 function ResultLine({ outcome }: { outcome: Outcome }) {
     if (!outcome) return null;
     return (
-        <p role={outcome.kind === "bad" ? "alert" : "status"} className={`text-sm font-bold ${outcome.kind === "bad" ? "text-bad" : "text-ok"}`}>
+        <p role={outcome.kind === "bad" ? "alert" : "status"} className={`text-sm font-semibold ${outcome.kind === "bad" ? "text-bad" : "text-ok"}`}>
             {outcome.text}
         </p>
     );
@@ -564,9 +564,9 @@ export function AccountPanel() {
             {state.status === "signedIn" && (
                 <>
                     <div className="flex items-center gap-4" data-testid="account-summary">
-                        <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-primary text-xl font-extrabold text-on-primary">{state.user.name.trim().charAt(0).toUpperCase() || "?"}</span>
+                        <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-lg bg-primary text-xl font-semibold text-on-primary">{state.user.name.trim().charAt(0).toUpperCase() || "?"}</span>
                         <p className="min-w-0">
-                            <span className="block truncate text-lg font-extrabold">{state.user.name}</span>
+                            <span className="block truncate text-lg font-semibold">{state.user.name}</span>
                             <span className="block truncate text-sm text-muted">{state.user.email}</span>
                         </p>
                     </div>
@@ -574,7 +574,7 @@ export function AccountPanel() {
                         <Notice look="warn" title="Your e-mail is not confirmed">
                             <p className="text-sm">The AI opens once you confirm it.</p>
                             {resent ? (
-                                <p role="status" className="text-sm font-bold">We sent you a new link.</p>
+                                <p role="status" className="text-sm font-semibold">We sent you a new link.</p>
                             ) : (
                                 <Button className="self-start" onClick={() => void api.account.resendVerification().then((r) => (r.ok ? setResent(true) : setError(r.message)))}>
                                     Send the link again
@@ -582,7 +582,7 @@ export function AccountPanel() {
                             )}
                         </Notice>
                     )}
-                    {error && <p role="alert" className="text-sm font-bold text-bad">{error}</p>}
+                    {error && <p role="alert" className="text-sm font-semibold text-bad">{error}</p>}
 
                     <Row testid="account-name" title="Name" sub="Shown on your account">
                         <NameForm initial={state.user.name} />
@@ -602,8 +602,8 @@ export function AccountPanel() {
 /** One editable part of the account, closed until it is wanted. */
 function Row({ testid, title, sub, children }: { testid: string; title: string; sub: string; children: ReactNode }) {
     return (
-        <details className="fold rounded-2xl bg-sunk px-4" data-testid={testid}>
-            <summary className="min-h-14 font-bold">
+        <details className="fold rounded-blk bg-sunk px-4" data-testid={testid}>
+            <summary className="min-h-14 font-semibold">
                 <span className="min-w-0">
                     {title}
                     <span className="block truncate text-[13px] font-normal text-muted">{sub}</span>
@@ -624,7 +624,7 @@ export function LogOutButton() {
         <button
             type="button"
             onClick={() => void account.signOut()}
-            className="btn self-start bg-[#b42318] text-white hover:bg-[#912018] focus-visible:outline-[#b42318]"
+            className="btn btn-secondary self-start"
         >
             Log out
         </button>

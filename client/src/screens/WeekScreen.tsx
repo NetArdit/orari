@@ -131,7 +131,7 @@ export function WeekScreen() {
                     {days.map((date) => (
                         <h2 key={date} className={`flex flex-col items-center pb-2 ${date === clock.today ? "text-now" : ""}`}>
                             <span className="eyebrow !text-inherit">{weekdayShort(date)}</span>
-                            <span className="num text-3xl">{date.slice(8).replace(/^0/, "")}</span>
+                            <span className="num text-2xl">{date.slice(8).replace(/^0/, "")}</span>
                         </h2>
                     ))}
                     <div className="relative" style={{ height: gridHeight }} aria-hidden="true">
@@ -166,7 +166,7 @@ export function WeekScreen() {
                                         aria-label={`${item.session.title}, ${item.session.startTime} to ${item.session.endTime}, ${item.subject}`}
                                         onClick={() => sheet.open({ planId: item.planId, sessionId: item.session.id })}
                                     >
-                                        <span className="num block font-bold">{item.session.startTime}</span>
+                                        <span className="num block font-semibold">{item.session.startTime}</span>
                                         <span className="block font-semibold" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: lines, overflow: "hidden" }}>
                                             {item.session.title}
                                         </span>
